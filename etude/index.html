@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Étude de zone LiDAR · CartoKob</title>
+<title>Ta zone en LiDAR · CartoKob</title>
 <meta name="description" content="Traçons votre zone : étude cartographique LiDAR complète (PDF) et nuage de points 3D interactif, livrés par e-mail.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,11 +50,25 @@ input[type=text],input[type=email]{width:100%;font:inherit;padding:9px 10px;bord
 .pied{margin-top:14px;font-size:.72rem;opacity:.75;line-height:1.5}
 .pied a{color:inherit}
 #merci{display:none;text-align:center;padding:30px 10px}
+button,.btn{min-height:44px}
+input[type=text],input[type=email]{font-size:16px;min-height:44px}
+.coche input{width:20px;height:20px;flex:none}
+.carte-choix{min-height:56px}
+@media(max-width:860px){
+  body{padding:8px}
+  .cadre{padding:20px 12px 14px;border-radius:12px}
+  h1{font-size:1.05rem;left:14px}
+  #carte{height:min(62vh,460px);min-height:320px}
+  .barre button{flex:1 1 auto}
+  #btnCommander{width:100%;min-height:52px;font-size:1rem}
+  .panneau{padding:14px}
+}
+@media(min-width:861px) and (max-width:1100px){#carte{height:520px}}
 </style>
 </head>
 <body>
 <div class="cadre">
-  <h1>Étude de zone LiDAR</h1>
+  <h1>Ta zone en LiDAR</h1>
   <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son PDF cartographique. Livraison par e-mail.</p>
 
   <div id="formulaire" class="grille">
