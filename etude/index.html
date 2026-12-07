@@ -116,7 +116,7 @@ const CONFIG = {
   // Prix de départ (hypothèses à tester). prix.nuage = montant fixe ; prix.etude = paliers par surface.
   // Mettre prix = null : mode « demande » (pas de paiement, la commande arrive par e-mail).
   prix: {
-    nuage: 19,
+    nuage: [{maxKm2: 0.05, eur: 9}, {maxKm2: 0.15, eur: 15}, {maxKm2: 0.25, eur: 25}],
     etude: [{maxKm2: 0.25, eur: 149}, {maxKm2: 1, eur: 249}, {maxKm2: 4, eur: 390}]
   },
   franceMetro: {s:41.0, n:51.5, w:-5.6, e:9.9}
@@ -142,7 +142,7 @@ function areaKm2(b){
 let produit = 'etude';
 function prixPour(km2){
   if (!CONFIG.prix) return null;
-  if (produit === 'nuage') return CONFIG.prix.nuage;
+  if (produit === 'nuage'){ for (const p of CONFIG.prix.nuage) if (km2 <= p.maxKm2) return p.eur; return null; }
   for (const p of CONFIG.prix.etude) if (km2 <= p.maxKm2) return p.eur;
   return null;
 }
