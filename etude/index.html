@@ -50,6 +50,9 @@ input[type=text],input[type=email]{width:100%;font:inherit;padding:9px 10px;bord
 .pied{margin-top:14px;font-size:.72rem;opacity:.75;line-height:1.5}
 .pied a{color:inherit}
 #merci{display:none;text-align:center;padding:30px 10px}
+.poi{width:26px;height:26px;border-radius:50%;background:#2F6F8F;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.45);margin:9px;box-sizing:border-box;touch-action:none}
+.poi.centre{background:#E0A33A}
+.leaflet-marker-icon{touch-action:none}
 button,.btn{min-height:44px}
 input[type=text],input[type=email]{font-size:16px;min-height:44px}
 .coche input{width:20px;height:20px;flex:none}
@@ -79,7 +82,7 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
         <button id="btnFond" type="button">Photo aérienne</button>
       </div>
       <div id="carte"></div>
-      <div class="etat" id="aide">Touchez la carte pour poser un premier coin, puis un second coin opposé.</div>
+      <div class="etat" id="aide">Touchez « Tracer ma zone » : un cadre apparaît, ajustez-le avec les ronds.</div>
     </div>
 
     <div class="panneau">
@@ -144,7 +147,7 @@ const ortho = L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'), {maxZoo
 const map = L.map('carte', {center:[48.9, 2.2], zoom:11, layers:[plan]});
 let fondOrtho = false;
 
-let mode = 'repos', coin1 = null, preview = null, rect = null, bbox = null, marker = null;
+let mode = 'repos', coin1 = null, preview = null, rect = null, bbox = null, marker = null, poignees = [];
 
 const $ = id => document.getElementById(id);
 const aide = $('aide'), etat = $('etat');
@@ -190,14 +193,14 @@ function majEtat(){
 }
 
 function effacer(){
-  [preview, rect, marker].forEach(x => x && map.removeLayer(x));
-  preview = rect = marker = null; bbox = null; coin1 = null; mode = 'repos';
+  [preview, rect, marker, ...poignees].forEach(x => x && map.removeLayer(x));
+  poignees = []; preview = rect = marker = null; bbox = null; coin1 = null; mode = 'repos';
   $('btnEffacer').disabled = true; $('btnDessiner').disabled = false;
-  aide.textContent = 'Touchez la carte pour poser un premier coin, puis un second coin opposé.';
+  aide.textContent = 'Touchez « Tracer ma zone » : un cadre apparaît, ajustez-le avec les ronds.';
   majEtat();
 }
 
-$('btnDessiner').onclick = () => { effacer(); mode = 'coin1'; map.getContainer().style.cursor = 'crosshair'; aide.textContent = 'Posez le premier coin.'; };
+$('btnDessiner').onclick = () => { effacer(); tracerCadre(); };
 $('btnEffacer').onclick = effacer;
 $('btnFond').onclick = () => {
   fondOrtho = !fondOrtho;
@@ -205,28 +208,52 @@ $('btnFond').onclick = () => {
   else { map.removeLayer(ortho); plan.addTo(map); $('btnFond').textContent = 'Photo aérienne'; }
 };
 
-map.on('click', e => {
-  if (mode === 'coin1'){
-    coin1 = e.latlng; mode = 'coin2';
-    marker = L.circleMarker(coin1, {radius:5, color:'#2F6F8F'}).addTo(map);
-    aide.textContent = 'Posez le coin opposé.';
-  } else if (mode === 'coin2'){
-    bbox = boite(coin1, e.latlng); mode = 'repos';
-    if (preview){ map.removeLayer(preview); preview = null; }
-    if (marker){ map.removeLayer(marker); marker = null; }
-    rect = L.rectangle([[bbox.s,bbox.w],[bbox.n,bbox.e]], styleRect(true)).addTo(map);
-    map.getContainer().style.cursor = '';
-    $('btnEffacer').disabled = false;
-    aide.textContent = 'Zone tracée. Vous pouvez effacer pour recommencer.';
-    majEtat();
+
+function iconePoignee(centre){
+  return L.divIcon({className:'', iconSize:[44,44], iconAnchor:[22,22], html:'<div class="poi' + (centre ? ' centre' : '') + '"></div>'});
+}
+function coins(b){ return [[b.n,b.w],[b.n,b.e],[b.s,b.e],[b.s,b.w]]; }
+function placerPoignees(){
+  const c = coins(bbox);
+  poignees.slice(0,4).forEach((m,i) => m.setLatLng(c[i]));
+  poignees[4].setLatLng([(bbox.n+bbox.s)/2, (bbox.w+bbox.e)/2]);
+}
+function majCadre(b){
+  bbox = b;
+  rect.setBounds([[b.s,b.w],[b.n,b.e]]);
+  majEtat();
+}
+function tracerCadre(){
+  const vb = map.getBounds(), c = map.getCenter();
+  const max = produit === 'nuage' ? CONFIG.nuageMaxKm2 : CONFIG.surfaceMaxKm2;
+  const cote = Math.sqrt(max * 0.6);                       // km, cadre carré à 60 % du maximum
+  const dLat = cote / 2 / 110.574, dLng = cote / 2 / (111.32 * Math.cos(c.lat * Math.PI / 180));
+  const b = {w:c.lng-dLng, e:c.lng+dLng, s:c.lat-dLat, n:c.lat+dLat};
+  rect = L.rectangle([[b.s,b.w],[b.n,b.e]], styleRect(true)).addTo(map);
+  bbox = b;
+  map.fitBounds(rect.getBounds(), {padding:[50,50], animate:false});
+  const opp = i => (i + 2) % 4;
+  for (let i = 0; i < 4; i++){
+    const m = L.marker(coins(bbox)[i], {icon:iconePoignee(false), draggable:true, keepInView:false}).addTo(map);
+    m.on('drag', () => { const fixe = coins(bbox)[opp(i)]; majCadre(boite(m.getLatLng(), L.latLng(fixe))); });
+    m.on('dragend', placerPoignees);
+    poignees.push(m);
   }
-});
-map.on('mousemove', e => {
-  if (mode !== 'coin2') return;
-  const b = boite(coin1, e.latlng);
-  if (!preview) preview = L.rectangle([[b.s,b.w],[b.n,b.e]], {color:'#2F6F8F', weight:1, dashArray:'4', fillOpacity:.08}).addTo(map);
-  else preview.setBounds([[b.s,b.w],[b.n,b.e]]);
-});
+  const mc = L.marker([(b.n+b.s)/2, (b.w+b.e)/2], {icon:iconePoignee(true), draggable:true}).addTo(map);
+  let dep = null;
+  mc.on('dragstart', () => { dep = {b:Object.assign({}, bbox), p:mc.getLatLng()}; });
+  mc.on('drag', () => {
+    const p = mc.getLatLng(), dy = p.lat - dep.p.lat, dx = p.lng - dep.p.lng;
+    majCadre({w:dep.b.w+dx, e:dep.b.e+dx, s:dep.b.s+dy, n:dep.b.n+dy});
+    poignees.slice(0,4).forEach((m,i) => m.setLatLng(coins(bbox)[i]));
+  });
+  mc.on('dragend', placerPoignees);
+  poignees.push(mc);
+  $('btnEffacer').disabled = false;
+  aide.textContent = 'Glissez les ronds bleus pour ajuster, le rond jaune pour déplacer le cadre.';
+  majEtat();
+}
+// Si l'on change de formule, le cadre garde sa taille et s'adapte seulement au prix / aux limites.
 
 const CONTENUS = {
   nuage: ['Nuage de points LiDAR HD de la zone en 3D', 'Sol, bâti, végétation, modes classes / altitude / hauteur', 'Un fichier HTML autonome, sans internet'],
