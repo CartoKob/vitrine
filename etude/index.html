@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de zone LiDAR · CartoKob</title>
+<meta name="description" content="Traçons votre zone : étude cartographique LiDAR complète (PDF) et nuage de points 3D interactif, livrés par e-mail.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* À aligner sur les couleurs exactes du logo CartoKob */
+  --creme:#F6F0E4; --encre:#1F2A37; --filet:#D9CFBB; --accent:#2F6F8F; --accent2:#E0A33A;
+  --ok:#3E8E5A; --ko:#B8483E; --carte:#FFFBF2;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--creme);color:var(--encre);font-family:'Poppins',system-ui,sans-serif}
+body{padding:14px}
+.cadre{max-width:1100px;margin:0 auto;border:1px solid var(--filet);border-radius:14px;padding:22px 18px 18px;position:relative;background:var(--creme)}
+h1{position:absolute;top:-16px;left:22px;margin:0;padding:0 10px;background:var(--creme);font-size:1.15rem;font-weight:600}
+.accroche{margin:8px 0 14px;font-size:.95rem;line-height:1.5;max-width:70ch}
+.grille{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+@media(max-width:860px){.grille{grid-template-columns:1fr}}
+#carte{height:480px;border-radius:10px;border:1px solid var(--filet)}
+@media(max-width:860px){#carte{height:380px}}
+.barre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button,.btn{font:inherit;font-weight:500;border-radius:999px;border:1px solid var(--encre);background:transparent;color:var(--encre);padding:8px 16px;cursor:pointer}
+button.plein{background:var(--encre);color:var(--creme)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.panneau{background:var(--carte);border:1px solid var(--filet);border-radius:10px;padding:16px}
+.panneau h2{margin:0 0 8px;font-size:1rem}
+.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}
+.chiffre{border:1px solid var(--filet);border-radius:8px;padding:8px 10px}
+.chiffre b{display:block;font-size:1.25rem}
+.chiffre span{font-size:.72rem;opacity:.7}
+.etat{font-size:.85rem;min-height:1.3em;margin:6px 0}
+.etat.ok{color:var(--ok)} .etat.ko{color:var(--ko)}
+label{display:block;font-size:.8rem;margin:10px 0 3px;font-weight:500}
+input[type=text],input[type=email]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--filet);border-radius:8px;background:#fff}
+.coche{display:flex;gap:8px;align-items:flex-start;font-size:.75rem;line-height:1.4;margin:8px 0;font-weight:400}
+.coche input{margin-top:3px}
+.contenu{margin:0 0 4px;padding-left:18px;font-size:.82rem;line-height:1.55}
+.choix{display:grid;gap:8px;margin:6px 0 10px}
+.carte-choix{display:grid;grid-template-columns:20px 1fr;column-gap:8px;border:1px solid var(--filet);border-radius:10px;padding:10px;cursor:pointer;background:#fff;margin:0}
+.carte-choix input{grid-row:1 / span 2;margin-top:4px}
+.carte-choix b{font-size:.9rem}.carte-choix span{font-size:.75rem;opacity:.75;font-weight:400}
+.carte-choix:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.hp{position:absolute;left:-9999px}
+.pied{margin-top:14px;font-size:.72rem;opacity:.75;line-height:1.5}
+.pied a{color:inherit}
+#merci{display:none;text-align:center;padding:30px 10px}
+</style>
+</head>
+<body>
+<div class="cadre">
+  <h1>Étude de zone LiDAR</h1>
+  <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son PDF cartographique. Livraison par e-mail.</p>
+
+  <div id="formulaire" class="grille">
+    <div>
+      <div class="barre">
+        <button id="btnDessiner" class="plein" type="button">Tracer ma zone</button>
+        <button id="btnEffacer" type="button" disabled>Effacer</button>
+        <button id="btnFond" type="button">Photo aérienne</button>
+      </div>
+      <div id="carte"></div>
+      <div class="etat" id="aide">Touchez la carte pour poser un premier coin, puis un second coin opposé.</div>
+    </div>
+
+    <div class="panneau">
+      <h2>Votre commande</h2>
+      <div class="choix">
+        <label class="carte-choix"><input type="radio" name="produit" value="nuage"><b>Nuage 3D</b><span>La zone en points LiDAR, page HTML interactive</span></label>
+        <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète</b><span>PDF A3 + rapport + nuage 3D</span></label>
+      </div>
+      <ul class="contenu" id="contenu"></ul>
+      <div class="chiffres">
+        <div class="chiffre"><b id="vSurface">–</b><span>surface (km²)</span></div>
+        <div class="chiffre"><b id="vPrix">–</b><span>tarif</span></div>
+      </div>
+      <div class="etat" id="etat"></div>
+
+      <form id="form" novalidate>
+        <label for="zone">Nom de la zone</label>
+        <input id="zone" type="text" maxlength="80" placeholder="Ex. : Domaine de la Roche" required>
+        <label for="email">Votre e-mail (livraison)</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="coche"><input type="checkbox" id="cgv"> J'ai lu et j'accepte les <a href="/cgv" target="_blank" rel="noopener">conditions générales de vente</a>.</label>
+        <label class="coche"><input type="checkbox" id="retract"> Je demande l'exécution immédiate de l'étude et je reconnais que mon droit de rétractation prend fin une fois l'étude livrée.</label>
+        <button id="btnCommander" class="plein" type="submit" disabled style="width:100%;margin-top:8px">Commander l'étude</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="merci">
+    <h2 style="margin:0 0 8px">Merci, c'est bien reçu.</h2>
+    <p id="merciTexte" style="margin:0">Nous préparons votre étude et vous l'envoyons par e-mail.</p>
+  </div>
+
+  <div class="pied">
+    Fonds : Plan IGN et orthophotographies (Géoplateforme IGN). Données d'étude : IGN LiDAR HD, BD TOPO.
+    L'étude s'appuie sur la classification IGN : les cuvettes ne constituent pas une étude hydraulique et un relief ne prouve pas une ancienne emprise.
+    <br>CartoKob · <a href="https://cartokob.com">cartokob.com</a> · Voir le territoire autrement
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ===== Réglages ===== */
+const CONFIG = {
+  apiBase: 'https://cartokob-etude.koba-wilfried.workers.dev/api',                    // Worker Cloudflare (workers.dev)
+  surfaceMaxKm2: 4,                   // plafond du moteur (plugin Étude de zone)
+  // Prix de départ (hypothèses à tester). prix.nuage = montant fixe ; prix.etude = paliers par surface.
+  // Mettre prix = null : mode « demande » (pas de paiement, la commande arrive par e-mail).
+  prix: {
+    nuage: 19,
+    etude: [{maxKm2: 0.25, eur: 149}, {maxKm2: 1, eur: 249}, {maxKm2: 4, eur: 390}]
+  },
+  franceMetro: {s:41.0, n:51.5, w:-5.6, e:9.9}
+};
+
+/* ===== Carte ===== */
+const wmts = (layer, fmt) => 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal'
+  + '&TILEMATRIXSET=PM&FORMAT=' + fmt + '&LAYER=' + layer + '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+const plan = L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'), {maxZoom:19, attribution:'© IGN'});
+const ortho = L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'), {maxZoom:19, attribution:'© IGN'});
+const map = L.map('carte', {center:[48.9, 2.2], zoom:11, layers:[plan]});
+let fondOrtho = false;
+
+let mode = 'repos', coin1 = null, preview = null, rect = null, bbox = null, marker = null;
+
+const $ = id => document.getElementById(id);
+const aide = $('aide'), etat = $('etat');
+
+function areaKm2(b){
+  const lat = (b.n + b.s) / 2 * Math.PI / 180;
+  return (b.e - b.w) * 111320 * Math.cos(lat) * (b.n - b.s) * 110574 / 1e6;
+}
+let produit = 'etude';
+function prixPour(km2){
+  if (!CONFIG.prix) return null;
+  if (produit === 'nuage') return CONFIG.prix.nuage;
+  for (const p of CONFIG.prix.etude) if (km2 <= p.maxKm2) return p.eur;
+  return null;
+}
+function fmt(n, d){ return n.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+
+function boite(a, b){
+  return {w:Math.min(a.lng,b.lng), e:Math.max(a.lng,b.lng), s:Math.min(a.lat,b.lat), n:Math.max(a.lat,b.lat)};
+}
+function dansFrance(b){
+  const f = CONFIG.franceMetro;
+  return b.s >= f.s && b.n <= f.n && b.w >= f.w && b.e <= f.e;
+}
+function styleRect(ok){ return {color: ok ? '#2F6F8F' : '#B8483E', weight:2, fillOpacity:.15}; }
+
+function majEtat(){
+  const btn = $('btnCommander');
+  if (!bbox){ $('vSurface').textContent='–'; $('vPrix').textContent='–'; etat.textContent=''; etat.className='etat'; btn.disabled = true; return; }
+  const km2 = areaKm2(bbox);
+  $('vSurface').textContent = fmt(km2, km2 < 0.1 ? 3 : 2);
+  let ok = true, msg = '';
+  if (!dansFrance(bbox)){ ok = false; msg = 'Zone hors France métropolitaine.'; }
+  else if (km2 > CONFIG.surfaceMaxKm2){ ok = false; msg = 'Zone trop grande : ' + CONFIG.surfaceMaxKm2 + ' km² maximum. Réduisez le rectangle.'; }
+  else if (km2 < 0.005){ ok = false; msg = 'Zone trop petite.'; }
+  else msg = 'Zone valide.';
+  const p = ok ? prixPour(km2) : null;
+  $('vPrix').textContent = p != null ? fmt(p, 0) + ' €' : (ok ? 'Sur demande' : '–');
+  etat.textContent = msg; etat.className = 'etat ' + (ok ? 'ok' : 'ko');
+  if (rect) rect.setStyle(styleRect(ok));
+  btn.textContent = (p != null) ? 'Payer et commander' : (produit === 'nuage' ? 'Demander le nuage 3D' : 'Demander cette étude');
+  btn.disabled = !(ok && $('cgv').checked && $('retract').checked && $('email').value && $('zone').value);
+}
+
+function effacer(){
+  [preview, rect, marker].forEach(x => x && map.removeLayer(x));
+  preview = rect = marker = null; bbox = null; coin1 = null; mode = 'repos';
+  $('btnEffacer').disabled = true; $('btnDessiner').disabled = false;
+  aide.textContent = 'Touchez la carte pour poser un premier coin, puis un second coin opposé.';
+  majEtat();
+}
+
+$('btnDessiner').onclick = () => { effacer(); mode = 'coin1'; map.getContainer().style.cursor = 'crosshair'; aide.textContent = 'Posez le premier coin.'; };
+$('btnEffacer').onclick = effacer;
+$('btnFond').onclick = () => {
+  fondOrtho = !fondOrtho;
+  if (fondOrtho){ map.removeLayer(plan); ortho.addTo(map); $('btnFond').textContent = 'Plan IGN'; }
+  else { map.removeLayer(ortho); plan.addTo(map); $('btnFond').textContent = 'Photo aérienne'; }
+};
+
+map.on('click', e => {
+  if (mode === 'coin1'){
+    coin1 = e.latlng; mode = 'coin2';
+    marker = L.circleMarker(coin1, {radius:5, color:'#2F6F8F'}).addTo(map);
+    aide.textContent = 'Posez le coin opposé.';
+  } else if (mode === 'coin2'){
+    bbox = boite(coin1, e.latlng); mode = 'repos';
+    if (preview){ map.removeLayer(preview); preview = null; }
+    if (marker){ map.removeLayer(marker); marker = null; }
+    rect = L.rectangle([[bbox.s,bbox.w],[bbox.n,bbox.e]], styleRect(true)).addTo(map);
+    map.getContainer().style.cursor = '';
+    $('btnEffacer').disabled = false;
+    aide.textContent = 'Zone tracée. Vous pouvez effacer pour recommencer.';
+    majEtat();
+  }
+});
+map.on('mousemove', e => {
+  if (mode !== 'coin2') return;
+  const b = boite(coin1, e.latlng);
+  if (!preview) preview = L.rectangle([[b.s,b.w],[b.n,b.e]], {color:'#2F6F8F', weight:1, dashArray:'4', fillOpacity:.08}).addTo(map);
+  else preview.setBounds([[b.s,b.w],[b.n,b.e]]);
+});
+
+const CONTENUS = {
+  nuage: ['Nuage de points LiDAR HD de la zone en 3D', 'Sol, bâti, végétation, modes classes / altitude / hauteur', 'Un fichier HTML autonome, sans internet'],
+  etude: ['Terrain, hauteurs, bâtiments, végétation', 'Micro-relief, cuvettes et zones d\'eau', 'Comparaison bâti LiDAR / BD TOPO', 'PDF A3 + rapport + nuage de points 3D (HTML)']
+};
+function majProduit(){
+  produit = document.querySelector('input[name=produit]:checked').value;
+  $('contenu').innerHTML = CONTENUS[produit].map(t => '<li>' + t + '</li>').join('');
+  majEtat();
+}
+document.querySelectorAll('input[name=produit]').forEach(r => r.addEventListener('change', majProduit));
+majProduit();
+['cgv','retract','email','zone'].forEach(id => $(id).addEventListener('input', majEtat));
+
+/* ===== Envoi ===== */
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (!bbox || $('site').value) return;                       // champ piège anti-robot
+  const btn = $('btnCommander'); btn.disabled = true; btn.textContent = 'Envoi…';
+  try {
+    const r = await fetch(CONFIG.apiBase + '/commande', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        produit, zone_nom: $('zone').value.trim(), email: $('email').value.trim(),
+        bbox: [bbox.w, bbox.s, bbox.e, bbox.n],
+        cgv: $('cgv').checked, retractation: $('retract').checked
+      })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erreur || 'Erreur');
+    if (j.url){ location.href = j.url; return; }                // redirection Stripe Checkout
+    $('formulaire').style.display = 'none'; $('merci').style.display = 'block';
+    $('merciTexte').textContent = 'Votre demande est enregistrée. Nous revenons vers vous par e-mail avec le tarif et la livraison.';
+  } catch (e) {
+    etat.textContent = 'Échec de l\'envoi : ' + e.message; etat.className = 'etat ko';
+    majEtat();
+  }
+});
+
+if (new URLSearchParams(location.search).get('paiement') === 'ok'){
+  $('formulaire').style.display = 'none'; $('merci').style.display = 'block';
+  $('merciTexte').textContent = 'Paiement reçu. Nous préparons votre étude et vous l\'envoyons par e-mail.';
+}
+</script>
+</body>
+</html>
