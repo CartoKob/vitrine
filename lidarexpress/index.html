@@ -304,7 +304,7 @@ function afficherSuivi(titre, texte, suivre, mode){
           clearInterval(tick); $('sBarre').style.width = '100%';
           $('sTitre').textContent = 'C\'est prêt';
           $('sTexte').textContent = 'Ta zone en 3D t\'attend. Le lien est aussi dans ta boîte mail.';
-          $('sAction').innerHTML = '<a class="gros" href="' + j.lien + '">Ouvrir mon nuage 3D</a><button class="lien" type="button" onclick="location.replace(location.pathname)">Scanner une autre zone</button>';
+          $('sAction').innerHTML = '<a class="gros" href="' + j.lien + '" target="_blank" rel="noopener">Ouvrir mon nuage 3D</a><button class="lien" type="button" onclick="location.replace(location.pathname)">Scanner une autre zone</button>';
           return;
         }
       }
