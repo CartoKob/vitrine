@@ -76,7 +76,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 <div id="carte"></div>
 
 <div class="haut">
-  <div class="marque"><b>LiDAR Express</b><span>by CartoKob</span></div>
+  <div class="marque"><b>LiDAR Express</b><span>by CartoKob</span><span id="puce" style="margin-left:auto;background:#fff;border-radius:99px;padding:3px 10px;font-weight:700;color:#14181F;display:none"></span></div>
   <div class="recherche">
     <input id="adresse" type="search" placeholder="Adresse ou ville" autocomplete="off" enterkeyhint="search" aria-label="Adresse">
     <button class="rond" id="btnLoc" type="button" aria-label="Me localiser" title="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -87,24 +87,24 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 
 <div class="bas" id="bas">
   <div class="infos">
-    <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">Carré de 220 × 220 m · nuage 3D à explorer · prêt en général sous 15 min</div></div>
-    <div class="prix" id="prix">9 €</div>
+    <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 9 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
+    <div class="prix" id="prix">3 × 9 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
-  <div class="note">Données IGN LiDAR HD · Paiement sécurisé Stripe</div>
+  <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
 </div>
 
 <div class="voile" id="voile">
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fTitre">
-    <h2 id="fTitre">Dernière étape</h2>
-    <p class="sub" id="fSub">On t'envoie le lien par e-mail et il s'affiche ici dès que c'est prêt.</p>
+    <h2 id="fTitre">3 scans pour 9 €</h2>
+    <p class="sub" id="fSub">Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.</p>
     <form id="form" novalidate>
       <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Ton e-mail" required>
       <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="coche"><input type="checkbox" id="cgv"><span>J'accepte les <a href="/cgv/" target="_blank" rel="noopener">conditions de vente</a>.</span></label>
-      <label class="coche"><input type="checkbox" id="retract"><span>Je veux recevoir mon produit tout de suite et je renonce à mon droit de rétractation.</span></label>
+      <label class="coche"><input type="checkbox" id="retract"><span>Je veux utiliser mes scans tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.</span></label>
       <div class="etat" id="etat" role="alert"></div>
-      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 9 €</button>
+      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 9 € · 3 scans</button>
       <div class="moyens">Apple Pay · Google Pay · carte bancaire</div>
       <button class="lien" id="btnFermer" type="button">Retour à la carte</button>
     </form>
@@ -157,10 +157,8 @@ function maj(){
   cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .18 : .05});
   $('btnScan').disabled = !(zoomOk && fr);
   $('titre').textContent = !fr ? 'Zone hors France métropolitaine' : (zoomOk ? 'Ta zone est prête' : 'Zoome pour placer le cadre');
-  $('btnScan').textContent = 'Scanner cette zone · ' + CONFIG.prix + ' €';
 }
 map.on('move', maj); maj();
-$('prix').textContent = CONFIG.prix + ' €';
 
 $('btnFond').onclick = () => {
   photo = !photo;
@@ -202,52 +200,95 @@ $('adresse').addEventListener('input', () => {
 $('adresse').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('sugg').querySelector('button'); if (b){ e.preventDefault(); b.click(); } } });
 map.on('click', () => { $('sugg').style.display = 'none'; });
 
-/* ===== commande ===== */
+/* ===== carnet de scans (crédits) ===== */
+let carnet = null, credits = null;
+(function(){
+  const q = new URLSearchParams(location.search).get('c');
+  try { if (q && /^\w{24}$/.test(q)) localStorage.setItem('ck_carnet', q); carnet = localStorage.getItem('ck_carnet'); } catch(e){ carnet = (q && /^\w{24}$/.test(q)) ? q : null; }
+  if (q && history.replaceState) history.replaceState(null, '', location.pathname);
+})();
+async function majCredits(){
+  if (!carnet){ credits = null; return majBouton(); }
+  try {
+    const r = await fetch(CONFIG.apiBase + '/credits/' + carnet);
+    if (r.ok){ const j = await r.json(); credits = j.credits; } else if (r.status === 404){ carnet = null; try { localStorage.removeItem('ck_carnet'); } catch(e){} credits = null; }
+  } catch(e){}
+  majBouton();
+}
+function majBouton(){
+  const puce = $('puce');
+  if (carnet && credits != null){
+    puce.style.display = 'inline-block'; puce.textContent = credits + (credits > 1 ? ' scans' : ' scan');
+    $('prix').textContent = credits + ' ×';
+    $('btnScan').textContent = credits > 0 ? 'Scanner cette zone · 1 scan' : 'Reprendre un pack · 9 €';
+    $('sous').textContent = credits > 0 ? 'Il te reste ' + credits + (credits > 1 ? ' scans' : ' scan') + ' · prêt en général sous 15 min' : 'Tu as utilisé tes 3 scans';
+    $('note').textContent = 'En lançant le scan, tu demandes son exécution immédiate (pas de rétractation).';
+  } else {
+    puce.style.display = 'none'; $('prix').textContent = '9 €';
+    $('btnScan').textContent = 'Scanner · 3 zones pour 9 €';
+    $('sous').textContent = '3 zones pour 9 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
+    $('note').textContent = 'Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe';
+  }
+}
+const majBase = maj;
+map.off('move', maj);
+function majTout(){ majBase(); majBouton(); }
+map.on('move', majTout);
+majCredits();
+try { const pos = JSON.parse(sessionStorage.getItem('ck_pos') || 'null'); if (pos) map.setView([pos.lat, pos.lng], pos.z); } catch(e){}
+
+/* ===== achat du pack / lancement d'un scan ===== */
 function majPayer(){
   $('btnPayer').disabled = !($('cgv').checked && $('retract').checked && /^\S+@\S+\.\S+$/.test($('email').value.trim()));
 }
 ['cgv','retract','email'].forEach(id => $(id).addEventListener('input', majPayer));
-$('btnPayer').textContent = 'Payer ' + CONFIG.prix + ' €';
-$('btnScan').onclick = async () => {
-  $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
-  const c = map.getCenter();
+async function lancerScan(){
+  const c = map.getCenter(); let zone = nomZone || 'LiDAR Express';
   try {
-    const r = await fetch(GEO + '/reverse?limit=1&lon=' + c.lng + '&lat=' + c.lat);
-    const j = await r.json();
-    if (j.features && j.features[0]) nomZone = j.features[0].properties.city ? ('LiDAR Express ' + j.features[0].properties.city) : nomZone;
+    const r = await fetch(GEO + '/reverse?limit=1&lon=' + c.lng + '&lat=' + c.lat); const j = await r.json();
+    if (j.features && j.features[0] && j.features[0].properties.city) zone = 'LiDAR Express ' + j.features[0].properties.city;
   } catch(e){}
+  $('btnScan').disabled = true; $('btnScan').textContent = 'Lancement…';
+  try {
+    const r = await fetch(CONFIG.apiBase + '/scanner', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ token: carnet, zone_nom: zone.slice(0,80), bbox:[bbox.w,bbox.s,bbox.e,bbox.n], cgv:true, retractation:true }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.erreur || 'Erreur');
+    try { sessionStorage.setItem('ck_id', j.id); } catch(e){}
+    credits = j.credits; majBouton();
+    afficherSuivi('Scan lancé', 'On scanne ta zone. En général c\'est prêt en moins de 15 minutes, tu peux laisser cette page ouverte.', true);
+  } catch(e){
+    $('titre').textContent = 'Oups : ' + e.message; majTout();
+  }
+}
+$('btnScan').onclick = () => {
+  if (carnet && credits > 0) return lancerScan();
+  $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
 };
 $('btnFermer').onclick = () => { $('voile').style.display = 'none'; };
 $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
-  if (!bbox || $('site').value) return;
+  if ($('site').value) return;
   const btn = $('btnPayer'); btn.disabled = true; btn.textContent = 'Un instant…'; $('etat').textContent = '';
   try {
     const r = await fetch(CONFIG.apiBase + '/commande', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        produit:'nuage', zone_nom: (nomZone || 'LiDAR Express').slice(0, 80), email: $('email').value.trim(),
-        bbox: [bbox.w, bbox.s, bbox.e, bbox.n], cgv: true, retractation: true
-      })
+      body: JSON.stringify({ produit:'pack3', email: $('email').value.trim(), cgv:true, retractation:true })
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.erreur || 'Erreur');
-    try { sessionStorage.setItem('ck_retour', 'express'); sessionStorage.setItem('ck_id', j.id); } catch(e){}
-    if (j.url){ location.href = j.url; return; }
-    $('voile').style.display = 'none';
-    afficherSuivi('Demande enregistrée', 'On revient vers toi par e-mail avec le tarif et la livraison.', false);
-  } catch (e) {
+    try { sessionStorage.setItem('ck_retour','express'); sessionStorage.setItem('ck_id', j.id); const c = map.getCenter(); sessionStorage.setItem('ck_pos', JSON.stringify({lat:c.lat,lng:c.lng,z:map.getZoom()})); } catch(e){}
+    location.href = j.url;
+  } catch(e){
     $('etat').textContent = 'Oups, ça n\'a pas marché : ' + e.message;
-    btn.textContent = 'Payer ' + CONFIG.prix + ' €'; majPayer();
+    btn.textContent = 'Payer 9 € · 3 scans'; majPayer();
   }
 });
 
-/* ===== suivi après paiement ===== */
-function afficherSuivi(titre, texte, suivre){
-  $('sTitre').textContent = titre; $('sTexte').textContent = texte; $('suivi').style.display = 'flex';
-  if (!suivre){ $('sBarre').parentNode.style.display = 'none'; return; }
+/* ===== suivi : paiement du pack, ou scan en cours ===== */
+function afficherSuivi(titre, texte, suivre, mode){
+  $('sTitre').textContent = titre; $('sTexte').textContent = texte; $('suivi').style.display = 'flex'; $('sAction').innerHTML = '';
   let id = null; try { id = sessionStorage.getItem('ck_id'); } catch(e){}
-  const t0 = Date.now(); let pct = 8;
+  const t0 = Date.now(); let pct = 8; $('sBarre').style.width = '8%';
   const tick = setInterval(() => { pct = Math.min(92, pct + 1.2); $('sBarre').style.width = pct + '%'; }, 1000);
   async function sonde(){
     if (!id) return;
@@ -255,22 +296,26 @@ function afficherSuivi(titre, texte, suivre){
       const r = await fetch(CONFIG.apiBase + '/statut/' + encodeURIComponent(id));
       if (r.ok){
         const j = await r.json();
+        if (j.token){                                       // pack payé : carnet prêt
+          clearInterval(tick); carnet = j.token; try { localStorage.setItem('ck_carnet', carnet); sessionStorage.removeItem('ck_id'); } catch(e){}
+          $('suivi').style.display = 'none'; history.replaceState(null,'',location.pathname); majCredits(); return;
+        }
         if (j.lien){
           clearInterval(tick); $('sBarre').style.width = '100%';
           $('sTitre').textContent = 'C\'est prêt';
           $('sTexte').textContent = 'Ta zone en 3D t\'attend. Le lien est aussi dans ta boîte mail.';
-          $('sAction').innerHTML = '<a class="gros" href="' + j.lien + '">Ouvrir mon nuage 3D</a>';
+          $('sAction').innerHTML = '<a class="gros" href="' + j.lien + '">Ouvrir mon nuage 3D</a><button class="lien" type="button" onclick="location.replace(location.pathname)">Scanner une autre zone</button>';
           return;
         }
       }
     } catch(e){}
-    if (Date.now() - t0 < 20 * 60 * 1000) setTimeout(sonde, 5000);
-    else { clearInterval(tick); $('sTexte').textContent = 'Ça prend un peu plus de temps que prévu. Pas d\'inquiétude : tu recevras le lien par e-mail.'; }
+    if (Date.now() - t0 < 20 * 60 * 1000) setTimeout(sonde, 4000);
+    else { clearInterval(tick); $('sTexte').textContent = 'Ça prend un peu plus de temps que prévu. Pas d\'inquiétude : tu recevras tout par e-mail.'; }
   }
   sonde();
 }
 if (new URLSearchParams(location.search).get('paiement') === 'ok'){
-  afficherSuivi('Paiement reçu', 'On scanne ta zone. En général c\'est prêt en moins de 15 minutes, tu peux laisser cette page ouverte.', true);
+  afficherSuivi('Paiement reçu', 'On prépare ton carnet de 3 scans, ça ne prend que quelques secondes.', true);
 }
 
 /* ===== cookies : choix mémorisé, rien d'optionnel n'est chargé ===== */
