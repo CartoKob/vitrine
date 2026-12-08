@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LiDAR Express · CartoKob</title>
+<meta name="description" content="Place le cadre sur ton quartier, scanne : reçois ta zone en 3D (LiDAR HD IGN) en quelques minutes.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#F7F7F4;--ink:#14181F;--mute:#6B7280;--filet:#E4E4DE;--accent:#2F6F8F;--gold:#F2B33D;--ok:#2E8B57;--ko:#C0443A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#carte{position:fixed;inset:0}
+.leaflet-container{background:#E9ECEB;font-family:inherit}
+.leaflet-tile-pane{filter:saturate(.55) contrast(.95)}
+.leaflet-control-attribution{font-size:10px;opacity:.8}
+.leaflet-control-zoom{display:none}
+
+/* barre du haut */
+.haut{position:fixed;z-index:500;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto}
+.marque{display:flex;align-items:baseline;gap:8px;margin:0 6px 8px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.marque b{font-size:1.15rem;letter-spacing:-.02em}.marque span{font-size:.72rem;color:var(--mute)}
+.recherche{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 4px 18px rgba(20,24,31,.16);padding:4px 4px 4px 16px;gap:6px}
+.recherche input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:10px 0;background:transparent;color:var(--ink)}
+.rond{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.rond:active{transform:scale(.94)}
+.rond svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sugg{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(20,24,31,.18);margin-top:8px;overflow:hidden;display:none}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:#fff;font:inherit;font-size:.9rem;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--filet);min-height:44px}
+.sugg button:last-child{border:0}.sugg button:hover{background:var(--bg)}
+
+/* carte du bas */
+.bas{position:fixed;z-index:500;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(20,24,31,.22);padding:16px}
+.infos{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.infos .t{font-weight:700;font-size:1rem;letter-spacing:-.01em}.infos .s{font-size:.78rem;color:var(--mute);margin-top:2px}
+.prix{white-space:nowrap;flex:none;font-size:1.7rem;font-weight:800;letter-spacing:-.03em}
+.gros{width:100%;min-height:56px;border:0;border-radius:18px;background:var(--gold);color:var(--ink);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.gros:disabled{background:#E7E7E1;color:#9AA0A6;cursor:not-allowed}
+.gros:not(:disabled):active{transform:scale(.985)}
+.note{font-size:.7rem;color:var(--mute);text-align:center;margin-top:10px;line-height:1.4}
+.note a{color:inherit}
+
+/* feuille de paiement */
+.voile{position:fixed;inset:0;z-index:700;background:rgba(20,24,31,.45);display:none;align-items:flex-end;justify-content:center}
+.feuille{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+.feuille h2{margin:0 0 4px;font-size:1.25rem;letter-spacing:-.02em}
+.feuille .sub{color:var(--mute);font-size:.85rem;margin:0 0 14px}
+.feuille input[type=email]{width:100%;font:inherit;font-size:16px;padding:14px;border:1.5px solid var(--filet);border-radius:14px;outline:0;background:#fff}
+.feuille input[type=email]:focus{border-color:var(--accent)}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;line-height:1.4;margin:12px 0 0}
+.coche a{color:var(--accent)}
+.coche input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.etat{font-size:.85rem;min-height:1.2em;margin:10px 0 0;color:var(--ko)}
+.lien{display:block;text-align:center;margin-top:10px;font-size:.85rem;color:var(--mute);background:none;border:0;font-family:inherit;cursor:pointer;width:100%;min-height:44px}
+.hp{position:absolute;left:-9999px}
+.moyens{font-size:.72rem;color:var(--mute);text-align:center;margin-top:10px}
+
+/* suivi après paiement */
+#suivi{position:fixed;inset:0;z-index:800;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+#suivi .c{max-width:420px}
+#suivi h1{font-size:1.7rem;letter-spacing:-.03em;margin:0 0 8px}
+#suivi p{color:var(--mute);margin:0 0 20px;line-height:1.5}
+.barre{height:10px;border-radius:99px;background:var(--filet);overflow:hidden;margin:0 0 18px}
+.barre i{display:block;height:100%;width:8%;background:var(--accent);border-radius:99px;transition:width 1s linear}
+#suivi a.gros{display:grid;place-items:center;text-decoration:none}
+
+/* cookies */
+#cookies{position:fixed;z-index:900;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-size:.78rem;line-height:1.45;display:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#cookies .b{display:flex;gap:8px;margin-top:10px}
+#cookies button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#cookies button.o{background:#fff;color:var(--ink);border-color:#fff}
+#cookies a{color:#fff}
+</style>
+</head>
+<body>
+<div id="carte"></div>
+
+<div class="haut">
+  <div class="marque"><b>LiDAR Express</b><span>by CartoKob</span></div>
+  <div class="recherche">
+    <input id="adresse" type="search" placeholder="Adresse ou ville" autocomplete="off" enterkeyhint="search" aria-label="Adresse">
+    <button class="rond" id="btnLoc" type="button" aria-label="Me localiser" title="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button class="rond" id="btnFond" type="button" aria-label="Photo aérienne" title="Photo aérienne / plan"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+  </div>
+  <div class="sugg" id="sugg"></div>
+</div>
+
+<div class="bas" id="bas">
+  <div class="infos">
+    <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">Carré de 220 × 220 m · nuage 3D à explorer · prêt en général sous 15 min</div></div>
+    <div class="prix" id="prix">9 €</div>
+  </div>
+  <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
+  <div class="note">Données IGN LiDAR HD · Paiement sécurisé Stripe</div>
+</div>
+
+<div class="voile" id="voile">
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fTitre">
+    <h2 id="fTitre">Dernière étape</h2>
+    <p class="sub" id="fSub">On t'envoie le lien par e-mail et il s'affiche ici dès que c'est prêt.</p>
+    <form id="form" novalidate>
+      <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Ton e-mail" required>
+      <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="coche"><input type="checkbox" id="cgv"><span>J'accepte les <a href="/cgv/" target="_blank" rel="noopener">conditions de vente</a>.</span></label>
+      <label class="coche"><input type="checkbox" id="retract"><span>Je veux recevoir mon produit tout de suite et je renonce à mon droit de rétractation.</span></label>
+      <div class="etat" id="etat" role="alert"></div>
+      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 9 €</button>
+      <div class="moyens">Apple Pay · Google Pay · carte bancaire</div>
+      <button class="lien" id="btnFermer" type="button">Retour à la carte</button>
+    </form>
+  </div>
+</div>
+
+<div id="suivi">
+  <div class="c">
+    <h1 id="sTitre">Paiement reçu</h1>
+    <p id="sTexte">On scanne ta zone. Ça prend en général quelques minutes, tu peux laisser cette page ouverte.</p>
+    <div class="barre"><i id="sBarre"></i></div>
+    <div id="sAction"></div>
+    <p style="font-size:.75rem;margin-top:14px">Le lien t'est aussi envoyé par e-mail (pense à regarder tes indésirables).</p>
+  </div>
+</div>
+
+<div id="cookies" role="dialog" aria-label="Cookies">
+  Ici, seulement des cookies utiles (paiement sécurisé, mémoire de ce choix). Pas de pub, pas de pistage. <a href="/cgv/#9" target="_blank" rel="noopener">En savoir plus</a>
+  <div class="b"><button id="cNon" type="button">Refuser</button><button class="o" id="cOui" type="button">OK</button></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const CONFIG = {
+  apiBase: 'https://cartokob-etude.cartokob.workers.dev/api',
+  cote: 220,            // mètres : carré fixe (0,048 km², premier palier de prix du Nuage 3D)
+  prix: 9,              // affichage ; le prix réellement débité est calculé par le serveur
+  zoomMin: 15,
+  france: {s:41.0, n:51.5, w:-5.6, e:9.9}
+};
+const $ = id => document.getElementById(id);
+const GEO = 'https://data.geopf.fr/geocodage';
+const wmts = (layer, fmt) => 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&FORMAT=' + fmt + '&LAYER=' + layer + '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+const plan = L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'), {maxZoom:19, attribution:'© IGN'});
+const ortho = L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'), {maxZoom:19, attribution:'© IGN'});
+const map = L.map('carte', {center:[46.6, 2.4], zoom:6, minZoom:5, maxZoom:19, layers:[plan], zoomControl:false});
+let photo = false;
+const cadre = L.rectangle([[0,0],[0,0]], {color:'#14181F', weight:3, fillColor:'#F2B33D', fillOpacity:.18, interactive:false}).addTo(map);
+let bbox = null, nomZone = '';
+
+function boite(c){
+  const dLat = CONFIG.cote / 2 / 110574, dLng = CONFIG.cote / 2 / (111320 * Math.cos(c.lat * Math.PI / 180));
+  return {w:c.lng-dLng, e:c.lng+dLng, s:c.lat-dLat, n:c.lat+dLat};
+}
+function dansFrance(b){ const f = CONFIG.france; return b.s >= f.s && b.n <= f.n && b.w >= f.w && b.e <= f.e; }
+function maj(){
+  const c = map.getCenter(); bbox = boite(c);
+  cadre.setBounds([[bbox.s,bbox.w],[bbox.n,bbox.e]]);
+  const zoomOk = map.getZoom() >= CONFIG.zoomMin, fr = dansFrance(bbox);
+  cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .18 : .05});
+  $('btnScan').disabled = !(zoomOk && fr);
+  $('titre').textContent = !fr ? 'Zone hors France métropolitaine' : (zoomOk ? 'Ta zone est prête' : 'Zoome pour placer le cadre');
+  $('btnScan').textContent = 'Scanner cette zone · ' + CONFIG.prix + ' €';
+}
+map.on('move', maj); maj();
+$('prix').textContent = CONFIG.prix + ' €';
+
+$('btnFond').onclick = () => {
+  photo = !photo;
+  if (photo){ map.removeLayer(plan); ortho.addTo(map); } else { map.removeLayer(ortho); plan.addTo(map); }
+};
+$('btnLoc').onclick = () => {
+  if (!navigator.geolocation){ $('titre').textContent = 'Localisation indisponible'; return; }
+  $('titre').textContent = 'Je te cherche…';
+  navigator.geolocation.getCurrentPosition(
+    p => map.setView([p.coords.latitude, p.coords.longitude], 17),
+    () => { $('titre').textContent = 'Localisation refusée : cherche une adresse'; },
+    {enableHighAccuracy:true, timeout:10000});
+};
+
+/* ===== recherche d'adresse (Géoplateforme IGN) ===== */
+let tmr = null;
+$('adresse').addEventListener('input', () => {
+  clearTimeout(tmr);
+  const q = $('adresse').value.trim();
+  if (q.length < 3){ $('sugg').style.display = 'none'; return; }
+  tmr = setTimeout(async () => {
+    try {
+      const r = await fetch(GEO + '/search?limit=5&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      const box = $('sugg'); box.innerHTML = '';
+      (j.features || []).forEach(f => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = f.properties.label;
+        b.onclick = () => {
+          const [lng, lat] = f.geometry.coordinates;
+          $('adresse').value = f.properties.label; nomZone = f.properties.label; box.style.display = 'none';
+          map.setView([lat, lng], 17); $('adresse').blur();
+        };
+        box.appendChild(b);
+      });
+      box.style.display = box.children.length ? 'block' : 'none';
+    } catch(e){}
+  }, 250);
+});
+$('adresse').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b = $('sugg').querySelector('button'); if (b){ e.preventDefault(); b.click(); } } });
+map.on('click', () => { $('sugg').style.display = 'none'; });
+
+/* ===== commande ===== */
+function majPayer(){
+  $('btnPayer').disabled = !($('cgv').checked && $('retract').checked && /^\S+@\S+\.\S+$/.test($('email').value.trim()));
+}
+['cgv','retract','email'].forEach(id => $(id).addEventListener('input', majPayer));
+$('btnPayer').textContent = 'Payer ' + CONFIG.prix + ' €';
+$('btnScan').onclick = async () => {
+  $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
+  const c = map.getCenter();
+  try {
+    const r = await fetch(GEO + '/reverse?limit=1&lon=' + c.lng + '&lat=' + c.lat);
+    const j = await r.json();
+    if (j.features && j.features[0]) nomZone = j.features[0].properties.city ? ('LiDAR Express ' + j.features[0].properties.city) : nomZone;
+  } catch(e){}
+};
+$('btnFermer').onclick = () => { $('voile').style.display = 'none'; };
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  if (!bbox || $('site').value) return;
+  const btn = $('btnPayer'); btn.disabled = true; btn.textContent = 'Un instant…'; $('etat').textContent = '';
+  try {
+    const r = await fetch(CONFIG.apiBase + '/commande', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        produit:'nuage', zone_nom: (nomZone || 'LiDAR Express').slice(0, 80), email: $('email').value.trim(),
+        bbox: [bbox.w, bbox.s, bbox.e, bbox.n], cgv: true, retractation: true
+      })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.erreur || 'Erreur');
+    try { sessionStorage.setItem('ck_retour', 'express'); sessionStorage.setItem('ck_id', j.id); } catch(e){}
+    if (j.url){ location.href = j.url; return; }
+    $('voile').style.display = 'none';
+    afficherSuivi('Demande enregistrée', 'On revient vers toi par e-mail avec le tarif et la livraison.', false);
+  } catch (e) {
+    $('etat').textContent = 'Oups, ça n\'a pas marché : ' + e.message;
+    btn.textContent = 'Payer ' + CONFIG.prix + ' €'; majPayer();
+  }
+});
+
+/* ===== suivi après paiement ===== */
+function afficherSuivi(titre, texte, suivre){
+  $('sTitre').textContent = titre; $('sTexte').textContent = texte; $('suivi').style.display = 'flex';
+  if (!suivre){ $('sBarre').parentNode.style.display = 'none'; return; }
+  let id = null; try { id = sessionStorage.getItem('ck_id'); } catch(e){}
+  const t0 = Date.now(); let pct = 8;
+  const tick = setInterval(() => { pct = Math.min(92, pct + 1.2); $('sBarre').style.width = pct + '%'; }, 1000);
+  async function sonde(){
+    if (!id) return;
+    try {
+      const r = await fetch(CONFIG.apiBase + '/statut/' + encodeURIComponent(id));
+      if (r.ok){
+        const j = await r.json();
+        if (j.lien){
+          clearInterval(tick); $('sBarre').style.width = '100%';
+          $('sTitre').textContent = 'C\'est prêt';
+          $('sTexte').textContent = 'Ta zone en 3D t\'attend. Le lien est aussi dans ta boîte mail.';
+          $('sAction').innerHTML = '<a class="gros" href="' + j.lien + '">Ouvrir mon nuage 3D</a>';
+          return;
+        }
+      }
+    } catch(e){}
+    if (Date.now() - t0 < 20 * 60 * 1000) setTimeout(sonde, 5000);
+    else { clearInterval(tick); $('sTexte').textContent = 'Ça prend un peu plus de temps que prévu. Pas d\'inquiétude : tu recevras le lien par e-mail.'; }
+  }
+  sonde();
+}
+if (new URLSearchParams(location.search).get('paiement') === 'ok'){
+  afficherSuivi('Paiement reçu', 'On scanne ta zone. En général c\'est prêt en moins de 15 minutes, tu peux laisser cette page ouverte.', true);
+}
+
+/* ===== cookies : choix mémorisé, rien d'optionnel n'est chargé ===== */
+(function(){
+  let v = null; try { v = localStorage.getItem('ck_cookies'); } catch(e){}
+  if (v) return;
+  $('cookies').style.display = 'block';
+  const fin = x => { try { localStorage.setItem('ck_cookies', x); } catch(e){} $('cookies').style.display = 'none'; };
+  $('cOui').onclick = () => fin('ok'); $('cNon').onclick = () => fin('non');
+})();
+</script>
+</body>
+</html>

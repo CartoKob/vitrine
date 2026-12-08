@@ -105,7 +105,7 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
         <input id="email" type="email" autocomplete="email" required>
         <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="coche"><input type="checkbox" id="cgv"> J'ai lu et j'accepte les <a href="/cgv" target="_blank" rel="noopener">conditions générales de vente</a>.</label>
-        <label class="coche"><input type="checkbox" id="retract"> Je demande l'exécution immédiate de l'étude et je reconnais que mon droit de rétractation prend fin une fois l'étude livrée.</label>
+        <label class="coche"><input type="checkbox" id="retract"> Je veux recevoir mon produit tout de suite et je renonce à mon droit de rétractation.</label>
         <button id="btnCommander" class="plein" type="submit" disabled style="width:100%;margin-top:8px">Commander l'étude</button>
       </form>
     </div>
@@ -293,6 +293,7 @@ $('form').addEventListener('submit', async ev => {
   }
 });
 
+try{ if (sessionStorage.getItem('ck_retour') === 'express'){ sessionStorage.removeItem('ck_retour'); location.replace('/lidarexpress/' + location.search); } }catch(e){}
 if (new URLSearchParams(location.search).get('paiement') === 'ok'){
   $('formulaire').style.display = 'none'; $('merci').style.display = 'block';
   $('merciTexte').textContent = 'Paiement reçu. Nous préparons votre étude : comptez en général 15 à 30 minutes (72 h ouvrées au plus). Vous recevrez un e-mail avec le lien de téléchargement ; pensez à vérifier vos courriers indésirables.';
