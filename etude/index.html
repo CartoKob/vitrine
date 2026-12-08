@@ -72,7 +72,7 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
 <body>
 <div class="cadre">
   <h1>Analyse LiDAR</h1>
-  <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son PDF cartographique. Livraison par e-mail.</p>
+  <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son étude PDF illustrée (terrain, bâti, parcelles, urbanisme, servitudes, risques). Livraison par e-mail.</p>
 
   <div id="formulaire" class="grille">
     <div>
@@ -89,7 +89,7 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
       <h2>Votre commande</h2>
       <div class="choix">
         <label class="carte-choix"><input type="radio" name="produit" value="nuage"><b>Nuage 3D</b><span>Petite zone (0,25 km² max) en points LiDAR, page HTML interactive</span></label>
-        <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète</b><span>PDF A3 + rapport + nuage 3D</span></label>
+        <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète</b><span>Étude PDF A4 de 18 pages + rapport + nuage 3D</span></label>
       </div>
       <ul class="contenu" id="contenu"></ul>
       <div class="chiffres">
@@ -257,7 +257,7 @@ function tracerCadre(){
 
 const CONTENUS = {
   nuage: ['Nuage de points LiDAR HD de la zone en 3D', 'Sol, bâti, végétation, modes classes / altitude / hauteur', 'Un fichier HTML autonome, sans internet'],
-  etude: ['Terrain, hauteurs, bâtiments, végétation', 'Micro-relief, cuvettes et zones d\'eau', 'Comparaison bâti LiDAR / BD TOPO', 'PDF A3 + rapport + nuage de points 3D (HTML)']
+  etude: ['Terrain, pentes, hauteurs, bâtiments, végétation, profils en coupe', 'Micro-relief, cuvettes et zones d\'eau', 'Parcelles cadastrales, zonage du PLU, servitudes d\'utilité publique', 'Risques, installations classées et anciens sites industriels', 'Étude PDF A4 de 18 pages + rapport + nuage de points 3D (HTML) + couches SIG (GeoPackage)']
 };
 function majProduit(){
   produit = document.querySelector('input[name=produit]:checked').value;
