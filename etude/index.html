@@ -72,7 +72,7 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
 <body>
 <div class="cadre">
   <h1>Analyse LiDAR</h1>
-  <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son étude PDF illustrée (terrain, bâti, parcelles, urbanisme, servitudes, risques). Livraison par e-mail.</p>
+  <p class="accroche">Dessinez votre zone sur la carte, choisissez votre formule : une <b>vue 3D interactive du nuage de points</b> LiDAR, ou l'<b>étude complète</b> avec son étude PDF illustrée (terrain, bâti, parcelles, urbanisme, servitudes, risques). Livraison par e-mail, en général sous 15 à 30 minutes après le paiement (72 h ouvrées au plus).</p>
 
   <div id="formulaire" class="grille">
     <div>
@@ -88,8 +88,8 @@ input[type=text],input[type=email]{font-size:16px;min-height:44px}
     <div class="panneau">
       <h2>Votre commande</h2>
       <div class="choix">
-        <label class="carte-choix"><input type="radio" name="produit" value="nuage"><b>Nuage 3D</b><span>Petite zone (0,25 km² max) en points LiDAR, page HTML interactive</span></label>
-        <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète</b><span>Étude PDF A4 de 18 pages + rapport + nuage 3D</span></label>
+        <label class="carte-choix"><input type="radio" name="produit" value="nuage"><b>Nuage 3D</b><span>Petite zone (0,25 km² max) en points LiDAR, page HTML interactive · livré en général sous 15 min</span></label>
+        <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète</b><span>Étude PDF A4 de 18 pages + rapport + nuage 3D · livrée en général sous 30 min</span></label>
       </div>
       <ul class="contenu" id="contenu"></ul>
       <div class="chiffres">
@@ -295,7 +295,7 @@ $('form').addEventListener('submit', async ev => {
 
 if (new URLSearchParams(location.search).get('paiement') === 'ok'){
   $('formulaire').style.display = 'none'; $('merci').style.display = 'block';
-  $('merciTexte').textContent = 'Paiement reçu. Nous préparons votre étude et vous l\'envoyons par e-mail.';
+  $('merciTexte').textContent = 'Paiement reçu. Nous préparons votre étude : comptez en général 15 à 30 minutes (72 h ouvrées au plus). Vous recevrez un e-mail avec le lien de téléchargement ; pensez à vérifier vos courriers indésirables.';
 }
 </script>
 </body>
