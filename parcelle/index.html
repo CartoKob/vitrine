@@ -15,8 +15,8 @@ body{font-size:14px;background:#efe6d2}
 #map{position:fixed;inset:0;background:#efe6d2;z-index:0}
 .leaflet-control-attribution{font-size:9px;background:rgba(247,240,224,.85)!important;margin-bottom:0!important}
 .leaflet-tile-pane{filter:saturate(.9)}
-.top{position:fixed;z-index:800;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;pointer-events:none;max-width:560px}
-.top>*{pointer-events:auto}
+.tb{position:fixed;z-index:800;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start;pointer-events:none;max-width:560px}
+.tb>*{pointer-events:auto}
 .home{flex:none;width:44px;height:44px;border-radius:14px;background:#fff;border:var(--ol);box-shadow:2px 2px 0 var(--navy);display:grid;place-items:center}
 .home img{width:26px;height:26px}
 .sw{position:relative;flex:1;min-width:0}
@@ -63,7 +63,7 @@ body{font-size:14px;background:#efe6d2}
  #sheet{left:12px;right:auto;top:68px;bottom:auto;max-height:calc(100dvh - 80px);height:auto;width:390px;max-width:none;margin:0;border:var(--ol);border-radius:20px;transform:translateX(-110%)}
  #sheet.peek,#sheet.full{transform:none}
  .grab{display:none}
- .top{left:12px;right:auto;width:420px;top:12px}
+ .tb{left:12px;right:auto;width:420px;top:12px}
  #hint{left:calc(50% + 200px)}
 }
 .pin{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 2px var(--navy)}
@@ -74,18 +74,24 @@ body{font-size:14px;background:#efe6d2}
 .act button.or.on{background:#fff}.act button:disabled{opacity:.5}
 .act{grid-template-columns:1fr}
 @media(min-width:900px){#tray{left:12px;top:64px}#sheet{top:112px!important}}
+#zz{position:fixed;z-index:810;right:10px;top:max(62px,calc(env(safe-area-inset-top) + 56px));display:flex;flex-direction:column;gap:6px}
+#zz button{font:inherit;font-weight:700;font-size:12px;border:var(--ol);border-radius:99px;background:#fff;color:var(--navy);padding:0 12px;height:30px;cursor:pointer;box-shadow:2px 2px 0 var(--navy)}
+#zz button.on{background:var(--gold)}
+@media(min-width:900px){#zz{right:12px;top:12px}}
+.leaflet-control-zoom{display:none}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div class="top">
+<div class="tb">
  <a class="home" href="/" aria-label="CartoKob, accueil"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt=""></a>
  <div class="sw"><input id="q" type="search" placeholder="Commune ou adresse (facultatif)" autocomplete="off" enterkeyhint="search" aria-label="Rechercher"><div id="sg"></div></div>
  <button class="rd" id="loc" aria-label="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
  <button class="rd" id="fond" aria-label="Photo aérienne"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
 </div>
+<div id="zz"><button type="button" data-z="12">Ville</button><button type="button" data-z="15.5">Quartier</button><button type="button" data-z="17.5">Rue</button><button type="button" data-z="19">Parcelle</button></div>
 <div id="tray"><span id="trT"></span><button type="button" id="trGo">Commander l'étude</button><button type="button" id="trX" aria-label="Vider la sélection">×</button></div>
-<div id="hint">Zoome, puis touche une parcelle</div>
+<div id="hint">Cherche une ville, ou touche la carte pour zoomer</div>
 
 <section id="sheet" aria-live="polite">
  <div class="grab" id="grab"><i></i></div>
@@ -102,22 +108,31 @@ const plan=L.tileLayer(W('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'),{maxZo
 const ortho=L.tileLayer(W('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'),{maxZoom:19,attribution:'© IGN'});
 const cad=L.tileLayer(W('CADASTRALPARCELS.PARCELLAIRE_EXPRESS','image/png'),{maxZoom:19,minZoom:15,opacity:.9,attribution:'Parcellaire Express IGN'});
 const map=L.map('map',{center:[46.6,2.4],zoom:6,minZoom:5,maxZoom:19,layers:[plan,cad],zoomControl:false,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:80});
-L.control.zoom({position:'bottomright'}).addTo(map);
+
 let photo=false,sel=null,pin=null,cur=null;
 $('fond').onclick=()=>{photo=!photo;if(photo){map.removeLayer(plan);ortho.addTo(map);ortho.bringToBack()}else{map.removeLayer(ortho);plan.addTo(map);plan.bringToBack()}$('fond').classList.toggle('on',photo)};
 function hint(t){const h=$('hint');if(t){h.textContent=t;h.classList.remove('off')}else h.classList.add('off')}
 setTimeout(()=>{if(!cur)hint('')},9000);
-map.on('zoomend',()=>{if(!cur){hint(map.getZoom()<15?'Zoome pour voir les parcelles':'Touche une parcelle')}});
+map.on('zoomend',()=>{if(!cur){hint(map.getZoom()<15?'Touche la carte pour zoomer':'Touche une parcelle')}});
 
 /* recherche (facultative) */
 let tm=null;const sg=$('sg');
-$('q').addEventListener('input',()=>{clearTimeout(tm);const q=$('q').value.trim();if(q.length<3){sg.style.display='none';return}
- tm=setTimeout(async()=>{try{const j=await fetch('https://data.geopf.fr/geocodage/completion/?text='+encodeURIComponent(q)+'&maximumResponses=6&terr=METROPOLE,DOMTOM&type=StreetAddress,PositionOfInterest,Commune').then(r=>r.json());
-  sg.innerHTML='';(j.results||[]).forEach(r=>{const b=document.createElement('button');b.type='button';b.innerHTML=r.fulltext.replace(/</g,'&lt;')+'<small>'+(r.kind==='municipality'||r.classification===7?'Commune':'Adresse')+'</small>';
-   b.onclick=()=>{$('q').value=r.fulltext;sg.style.display='none';$('q').blur();map.setView([r.y,r.x],(r.kind==='municipality')?14:18)};sg.appendChild(b)});
-  sg.style.display=sg.children.length?'block':'none'}catch(e){}},220)});
+const alle=(ll,z)=>{map.setView(ll,z,{animate:true});sg.style.display='none';$('q').blur()};
+$('q').addEventListener('input',()=>{clearTimeout(tm);const q=$('q').value.trim();if(q.length<2){sg.style.display='none';return}
+ tm=setTimeout(async()=>{
+  const [c,a]=await Promise.all([
+   fetch('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(q)+'&fields=nom,centre,codesPostaux,departement&boost=population&limit=5').then(r=>r.json()).catch(()=>[]),
+   (q.length>=4&&/[0-9 ]/.test(q))?fetch('https://data.geopf.fr/geocodage/search?limit=3&type=housenumber&type=street&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.features||[]).catch(()=>[]):Promise.resolve([])]);
+  sg.innerHTML='';
+  (Array.isArray(c)?c:[]).forEach(x=>{if(!x.centre)return;const b=document.createElement('button');b.type='button';b.innerHTML=esc(x.nom)+'<small>Commune · '+esc((x.departement&&x.departement.nom)||'')+(x.codesPostaux&&x.codesPostaux[0]?' · '+x.codesPostaux[0]:'')+'</small>';
+   b.onclick=()=>{$('q').value=x.nom;alle([x.centre.coordinates[1],x.centre.coordinates[0]],16)};sg.appendChild(b)});
+  a.forEach(f=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(f.properties.label)+'<small>Adresse</small>';b.onclick=()=>{$('q').value=f.properties.label;alle([f.geometry.coordinates[1],f.geometry.coordinates[0]],19)};sg.appendChild(b)});
+  sg.style.display=sg.children.length?'block':'none'},200)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sg.querySelector('button');if(b){e.preventDefault();b.click()}}});
 map.on('click',()=>{sg.style.display='none'});
+/* raccourcis de zoom */
+document.querySelectorAll('#zz button').forEach(b=>b.onclick=()=>{const z=+b.dataset.z;map.setView(map.getCenter(),z,{animate:true})});
+map.on('zoomend',()=>{const z=map.getZoom();document.querySelectorAll('#zz button').forEach(b=>b.classList.toggle('on',Math.abs(+b.dataset.z-z)<1.5&&Math.abs(+b.dataset.z-z)===Math.min(...[...document.querySelectorAll('#zz button')].map(x=>Math.abs(+x.dataset.z-z)))))});
 
 /* localisation */
 $('loc').onclick=()=>{if(!navigator.geolocation){hint('Localisation indisponible');return}
@@ -149,7 +164,7 @@ $('trGo').onclick=()=>{location.href='/etude-parcellaire/#commande'};
 $('trX').onclick=()=>{SEL=[];tray();try{localStorage.removeItem('ck_parcelles')}catch(e){}btnSel()};
 
 map.on('click',async ev=>{
- if(map.getZoom()<15){hint('Zoome encore pour choisir une parcelle');return}
+ if(map.getZoom()<15){map.setView(ev.latlng,17.5,{animate:true});hint('Touche maintenant la parcelle');return}
  hint('');const ll=ev.latlng;
  try{
   const g=encodeURIComponent(JSON.stringify({type:'Point',coordinates:[ll.lng,ll.lat]}));
