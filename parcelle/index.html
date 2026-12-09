@@ -138,7 +138,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
 const ZT={U:'Zone urbaine',AU:'Zone à urbaniser',A:'Zone agricole',N:'Zone naturelle et forestière'};
-const PRIX={1:190,2:205,3:220,4:230,5:240};
+const PRIX={1:90,2:100,3:120,4:135,5:150};
 const MAX=5;let SEL=[];const selLayer=L.featureGroup().addTo(map);let curP=null;
 function card(id,titre,col,html){let e=$(id);if(!e){e=document.createElement('div');e.className='cd';e.id=id;$('body').appendChild(e)}e.innerHTML='<h2><i style="background:'+col+'"></i>'+titre+'</h2>'+html}
 function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n)return;$('trT').innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+'</b> · '+PRIX[n]+' €';
