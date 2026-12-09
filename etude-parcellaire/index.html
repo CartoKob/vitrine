@@ -88,7 +88,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  .mapbox{height:min(64dvh,560px);min-height:380px}
  .grid3{grid-template-columns:1fr 1fr}.ex{grid-template-columns:minmax(0,1fr)}
  .mini nav a:not(:last-child){display:none}
- .mq{right:10px;max-width:none}.maptools{top:auto;bottom:34px}
+ .mq{right:10px;max-width:none}.maptools{top:auto;bottom:26px;left:10px;right:auto;display:flex}.hint{bottom:66px;right:auto}
  .hero{padding-top:14px}.facts span{font-size:11.5px;padding:3px 10px}
  .mbar{position:fixed;z-index:950;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:none;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--navy);border-radius:18px;box-shadow:3px 3px 0 var(--navy);padding:8px 8px 8px 14px}
  .mbar.on{display:flex}.mbar div{flex:1;min-width:0;font-weight:700;font-size:13px;line-height:1.25}.mbar small{display:block;color:var(--navy2);font-weight:600}
@@ -183,8 +183,8 @@ const wmts=(l,f)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSI
 const plan=L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'),{maxZoom:19,attribution:'© IGN'});
 const ortho=L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'),{maxZoom:19,attribution:'© IGN'});
 const cad=L.tileLayer(wmts('CADASTRALPARCELS.PARCELLAIRE_EXPRESS','image/png'),{maxZoom:19,minZoom:15,opacity:.9});
-const map=L.map('carte',{center:[46.6,2.4],zoom:6,minZoom:5,maxZoom:19,layers:[plan,cad],zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:80});
-setTimeout(()=>map.invalidateSize(),300);addEventListener('resize',()=>map.invalidateSize());
+const map=L.map('carte',{center:[46.6,2.4],zoom:6,minZoom:5,maxZoom:19,layers:[plan,cad],zoomControl:false,zoomSnap:.5,zoomDelta:.5,wheelPxPerZoomLevel:80});
+L.control.zoom({position:'bottomright'}).addTo(map);setTimeout(()=>map.invalidateSize(),300);addEventListener('resize',()=>map.invalidateSize());
 let photo=false,cadOn=true,couche=null,parcelle=null;
 $('btnFond').onclick=()=>{photo=!photo;if(photo){map.removeLayer(plan);ortho.addTo(map).bringToBack();$('btnFond').textContent='Plan'}else{map.removeLayer(ortho);plan.addTo(map).bringToBack();$('btnFond').textContent='Photo aérienne'}};
 $('btnCad').onclick=()=>{cadOn=!cadOn;if(cadOn)cad.addTo(map);else map.removeLayer(cad);$('btnCad').textContent='Cadastre : '+(cadOn?'oui':'non')};
