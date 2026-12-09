@@ -96,6 +96,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  body{padding-bottom:72px}
 }
 @media(max-width:520px){.grid3{grid-template-columns:1fr}.hero p{display:none}}
+.sel .chip{display:inline-flex;align-items:center;gap:4px;margin:6px 6px 0 0;border:1.5px solid var(--navy);border-radius:99px;background:#fff;padding:2px 4px 2px 10px;font-size:12px;font-weight:700}.sel .chip button{border:0;background:none;font-size:15px;font-weight:800;color:var(--navy);cursor:pointer;width:22px;height:22px}.sel small{display:block;margin-top:4px}
 </style>
 </head>
 <body>
@@ -103,7 +104,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  <nav aria-label="Navigation"><a href="#exemples">Exemples</a><a href="#faq">Questions</a><a href="/parcelle/">CartoParcelle</a><a href="/">Accueil</a></nav></header>
 <div class="wrap2">
  <div class="hero"><div><h1>Étude parcellaire</h1><p>Choisis une parcelle : dossier PDF de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché) sous 3 jours ouvrés.</p></div>
-  <div class="facts"><span>190 € la parcelle</span><span>3 jours ouvrés</span><span>PDF · 17 pages</span><span>Paiement après devis</span></div></div>
+  <div class="facts"><span>190 € · 5 parcelles 240 €</span><span>3 jours ouvrés</span><span>PDF · 17 pages</span><span>Paiement après devis</span></div></div>
  <div id="commande" class="order">
   <div class="mapbox"><div id="carte"></div>
    <div class="mq">
@@ -116,11 +117,11 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
     </div>
    </div>
    <div class="maptools"><button id="btnFond" type="button">Photo aérienne</button><button id="btnCad" type="button">Cadastre : oui</button></div>
-   <div class="hint" id="hint">Zoome puis touche une parcelle, ou cherche une adresse.</div>
+   <div class="hint" id="hint">Touche jusqu'à 5 parcelles, ou cherche une adresse.</div>
   </div>
   <div class="panel" id="panel">
-   <h2>Ta parcelle</h2>
-   <div class="sel" id="sel">Aucune parcelle sélectionnée.</div>
+   <h2>Ta sélection <small style="font-weight:600;color:var(--navy2)">· jusqu'à 5 parcelles</small></h2>
+   <div class="sel" id="sel">Aucune parcelle. Touche la carte.</div>
    <form id="form" novalidate>
         <div class="row2"><label class="fld"><span>Nom (facultatif)</span><input type="text" name="nom" autocomplete="name"></label><label class="fld"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label></div>
         <label class="fld"><span>Précision (facultatif)</span><textarea name="message" placeholder="Votre projet, ce qui vous importe, un délai particulier…"></textarea></label>
@@ -129,7 +130,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
         <button class="btn" id="btnEnvoyer" type="submit" disabled>Demander le devis · 190 €</button>
         <div class="msg" id="msg" role="status"></div>
       </form>
-   <p class="how">Pas de paiement maintenant : je vérifie la parcelle puis j'envoie le devis avec un lien de paiement sécurisé. Plusieurs parcelles ? Précise-le, le devis s'adapte.</p>
+   <p class="how">Pas de paiement maintenant : je vérifie la parcelle puis j'envoie le devis avec un lien de paiement sécurisé. Tarif dégressif : 190 € pour 1 parcelle, 240 € pour 5.</p>
   </div>
  </div>
 <section id="contenu"><div class="wrap2">
@@ -189,21 +190,31 @@ let photo=false,cadOn=true,couche=null,parcelle=null;
 $('btnFond').onclick=()=>{photo=!photo;if(photo){map.removeLayer(plan);ortho.addTo(map).bringToBack();$('btnFond').textContent='Plan'}else{map.removeLayer(ortho);plan.addTo(map).bringToBack();$('btnFond').textContent='Photo aérienne'}};
 $('btnCad').onclick=()=>{cadOn=!cadOn;if(cadOn)cad.addTo(map);else map.removeLayer(cad);$('btnCad').textContent='Cadastre : '+(cadOn?'oui':'non')};
 
-function etat(){ $('btnEnvoyer').disabled=!parcelle; const mb=$('mbar'); if(mb){mb.classList.toggle('on',!!parcelle); if(parcelle){const s=$('sel').querySelector('b'); $('mTxt').innerHTML=(s?s.textContent:'Parcelle')+'<small>'+parcelle.commune+' · 190 €</small>'}} }
-function afficher(f,label){
+(async()=>{try{const s=JSON.parse(localStorage.getItem('ck_parcelles')||'[]');for(const idu of s.slice(0,5)){const c=await (await fetch(CARTO+'?code_insee='+idu.slice(0,5)+'&com_abs='+idu.slice(5,8)+'&section='+idu.slice(8,10)+'&numero='+idu.slice(10))).json();if(c.features&&c.features[0])afficher(c.features[0],'',true)}if(liste.length){const g=L.featureGroup(Object.values(lay));map.fitBounds(g.getBounds(),{maxZoom:17,paddingTopLeft:[40,110],paddingBottomRight:[40,50]})}}catch(e){}})();
+function etat(){ const n=liste.length; $('btnEnvoyer').disabled=!n; const mb=$('mbar'); if(mb){mb.classList.toggle('on',!!n); if(n)$('mTxt').innerHTML=n+' parcelle'+(n>1?'s':'')+'<small>'+PRIX[n]+' €</small>'} }
+const PRIX={1:190,2:205,3:220,4:230,5:240},MAX=5;const liste=[],lay={};
+function rendre(){
+  const n=liste.length,s=$('sel');
+  if(!n){s.className='sel';s.innerHTML='Aucune parcelle. Touche la carte (jusqu\'à 5).';$('btnEnvoyer').textContent='Demander le devis';etat();return}
+  s.className='sel ok';
+  s.innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+' · '+PRIX[n]+' €</b>'+liste.map((p,i)=>'<span class="chip">'+p.ref+' · '+p.commune+' <button type="button" data-i="'+i+'" aria-label="Retirer">×</button></span>').join('')+(n<MAX?'<small>Touche la carte pour en ajouter ('+n+'/'+MAX+').</small>':'<small>Maximum atteint.</small>')+(n>1?'<small>Tarif dégressif : '+Math.round(PRIX[n]/n)+' € la parcelle.</small>':'');
+  s.querySelectorAll('button').forEach(b=>b.onclick=()=>retirer(+b.dataset.i));
+  $('btnEnvoyer').textContent='Demander le devis · '+PRIX[n]+' €';etat();
+}
+function retirer(i){const p=liste.splice(i,1)[0];if(p&&lay[p.idu]){map.removeLayer(lay[p.idu]);delete lay[p.idu]}rendre()}
+function afficher(f,label,nofit){
   const p=f.properties;
-  if(couche)map.removeLayer(couche);
-  couche=L.geoJSON(f,{style:{color:'#2a2560',weight:3,fillColor:'#edb24a',fillOpacity:.35}}).addTo(map);
-  const b=couche.getBounds();
-  const c=b.getCenter();
-  parcelle={idu:p.idu||((p.code_insee||'')+(p.com_abs||'000')+(p.section||'')+(p.numero||'')),commune:p.nom_com||'',contenance:p.contenance||null,lon:c.lng,lat:c.lat,adresse:label||''};
+  const idu=p.idu||((p.code_insee||'')+(p.com_abs||'000')+(p.section||'')+(p.numero||''));
+  const ex=liste.findIndex(x=>x.idu===idu);
+  if(ex>=0){retirer(ex);return}
+  if(liste.length>=MAX){$('hint').textContent='5 parcelles maximum. Retire-en une pour changer.';return}
+  const l=L.geoJSON(f,{style:{color:'#2a2560',weight:3,fillColor:'#edb24a',fillOpacity:.4}}).addTo(map);lay[idu]=l;
+  const b=l.getBounds(),c=b.getCenter();
   const sec=(p.section||'').replace(/^0+(?=.)/,'');
-  $('sel').className='sel ok';
-  $('sel').innerHTML='<b>Parcelle '+sec+' '+String(p.numero||'').replace(/^0+/,'')+'</b>'+parcelle.commune+(p.contenance?' · '+Number(p.contenance).toLocaleString('fr-FR')+' m²':'')+'<br><small>'+(label?label+' · ':'')+'référence '+parcelle.idu+'</small>';
-  if(!label){ fetch(GEO+'/reverse?lon='+c.lng+'&lat='+c.lat+'&limit=1').then(r=>r.json()).then(j=>{const l=j.features&&j.features[0]&&j.features[0].properties.label;if(l&&parcelle){parcelle.adresse=l;$('sel').innerHTML=$('sel').innerHTML.replace('<small>','<small>'+l+' · ')}}).catch(()=>{}) }
-  map.fitBounds(b,{maxZoom:18,paddingTopLeft:[40,110],paddingBottomRight:[40,50]});
-  $('hint').textContent='Parcelle sélectionnée. Touche ailleurs pour en changer.';
-  etat();
+  liste.push({idu,commune:p.nom_com||'',contenance:p.contenance||null,lon:c.lng,lat:c.lat,adresse:label||'',ref:sec+' '+String(p.numero||'').replace(/^0+/,'')});
+  if(!nofit)map.fitBounds(b,{maxZoom:18,paddingTopLeft:[40,110],paddingBottomRight:[40,50]});
+  $('hint').textContent='Parcelle ajoutée. Touche une autre parcelle pour en ajouter.';
+  rendre();
 }
 async function parcelleAuPoint(lat,lng,label){
   $('hint').textContent='Recherche de la parcelle…';
@@ -248,13 +259,13 @@ $('btnTrouver').onclick=async()=>{
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();const m=$('msg');m.className='msg';m.textContent='';
   const d=new FormData($('form'));
-  if(!parcelle){m.className='msg err';m.textContent='Sélectionnez d\'abord une parcelle.';return}
+  if(!liste.length){m.className='msg err';m.textContent='Sélectionnez d\'abord une parcelle.';return}
   if(!d.get('consentement')){m.className='msg err';m.textContent='Cochez la case pour continuer.';return}
   $('btnEnvoyer').disabled=true;
   try{
-    const r=await fetch(API+'/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'parcellaire',nom:d.get('nom'),email:d.get('email'),message:d.get('message'),site:d.get('site'),consentement:true,parcelle})});
+    const r=await fetch(API+'/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'parcellaire',nom:d.get('nom'),email:d.get('email'),message:'['+liste.length+' parcelle(s) · '+PRIX[liste.length]+' €] '+liste.map(p=>p.idu+' '+p.commune).join(' ; ')+'\n'+(d.get('message')||''),site:d.get('site'),consentement:true,parcelle:liste[0],parcelles:liste})});
     const j=await r.json();if(!r.ok)throw new Error(j.erreur||'Erreur');
-    m.className='msg good';m.textContent='Demande envoyée (réf. '+j.id+'). Je reviens vers vous avec le devis, en général sous 24 h ouvrées.';$('form').reset();
+    m.className='msg good';m.textContent='Demande envoyée (réf. '+j.id+'). Je reviens vers vous avec le devis, en général sous 24 h ouvrées.';$('form').reset();liste.splice(0).forEach(p=>{if(lay[p.idu])map.removeLayer(lay[p.idu])});rendre();
   }catch(x){m.className='msg err';m.textContent=(x.message&&x.message!=='Failed to fetch')?x.message:'Envoi impossible pour le moment. Réessayez plus tard.'}
   etat();
 });

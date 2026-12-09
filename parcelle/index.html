@@ -67,6 +67,13 @@ body{font-size:14px;background:#efe6d2}
  #hint{left:calc(50% + 200px)}
 }
 .pin{width:16px;height:16px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 2px var(--navy)}
+#tray{position:fixed;z-index:820;left:10px;top:max(62px,calc(env(safe-area-inset-top) + 56px));display:none;align-items:center;gap:8px;background:#fff;border:var(--ol);border-radius:99px;box-shadow:2px 2px 0 var(--navy);padding:4px 4px 4px 14px;font-size:13px;font-weight:600}
+#tray button{font:inherit;font-weight:800;font-size:12.5px;border:var(--ol);border-radius:99px;background:var(--gold);color:var(--navy);padding:0 12px;height:32px;cursor:pointer}
+#tray #trX{background:#fff;width:32px;padding:0;font-size:16px}
+.tz{margin:4px 2px 0;font-size:12px;color:var(--navy2);font-weight:500;line-height:1.45}
+.act button.or.on{background:#fff}.act button:disabled{opacity:.5}
+.act{grid-template-columns:1fr}
+@media(min-width:900px){#tray{left:12px;top:64px}#sheet{top:112px!important}}
 </style>
 </head>
 <body>
@@ -77,6 +84,7 @@ body{font-size:14px;background:#efe6d2}
  <button class="rd" id="loc" aria-label="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
  <button class="rd" id="fond" aria-label="Photo aérienne"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
 </div>
+<div id="tray"><span id="trT"></span><button type="button" id="trGo">Commander l'étude</button><button type="button" id="trX" aria-label="Vider la sélection">×</button></div>
 <div id="hint">Zoome, puis touche une parcelle</div>
 
 <section id="sheet" aria-live="polite">
@@ -130,66 +138,59 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
 const ZT={U:'Zone urbaine',AU:'Zone à urbaniser',A:'Zone agricole',N:'Zone naturelle et forestière'};
+const PRIX={1:190,2:205,3:220,4:230,5:240};
+const MAX=5;let SEL=[];const selLayer=L.featureGroup().addTo(map);let curP=null;
 function card(id,titre,col,html){let e=$(id);if(!e){e=document.createElement('div');e.className='cd';e.id=id;$('body').appendChild(e)}e.innerHTML='<h2><i style="background:'+col+'"></i>'+titre+'</h2>'+html}
-const sk='<p class="sk">Chargement…</p>';
+function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n)return;$('trT').innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+'</b> · '+PRIX[n]+' €';
+ selLayer.clearLayers();SEL.forEach(s=>L.geoJSON(s.f,{style:{color:'#2a2560',weight:2,dashArray:'5 4',fillColor:'#2a2560',fillOpacity:.12},interactive:false}).addTo(selLayer));
+ try{localStorage.setItem('ck_parcelles',JSON.stringify(SEL.map(s=>s.idu)))}catch(e){}}
+function btnSel(){const b=$('bAdd');if(!b||!curP)return;const has=SEL.some(s=>s.idu===curP.idu);b.textContent=has?'Retirer de ma sélection':(SEL.length>=MAX?'5 parcelles maximum':'+ Ajouter à ma sélection ('+SEL.length+'/'+MAX+')');b.disabled=!has&&SEL.length>=MAX;b.classList.toggle('on',has)}
+$('trGo').onclick=()=>{location.href='/etude-parcellaire/#commande'};
+$('trX').onclick=()=>{SEL=[];tray();try{localStorage.removeItem('ck_parcelles')}catch(e){}btnSel()};
 
 map.on('click',async ev=>{
  if(map.getZoom()<15){hint('Zoome encore pour choisir une parcelle');return}
  hint('');const ll=ev.latlng;
- if(pin)map.removeLayer(pin);
  try{
   const g=encodeURIComponent(JSON.stringify({type:'Point',coordinates:[ll.lng,ll.lat]}));
-  $('tt').textContent='Je cherche la parcelle…';$('ss').textContent='';$('chips').innerHTML='';$('body').innerHTML='';etat('peek');
+  $('tt').textContent='…';$('ss').textContent='';$('chips').innerHTML='';$('body').innerHTML='';etat('peek');
   const c=await J('https://apicarto.ign.fr/api/cadastre/parcelle?geom='+g);
-  if(!c.features.length){$('tt').textContent='Pas de parcelle ici';$('ss').textContent='Touche une parcelle dessinée sur la carte.';return}
+  if(!c.features.length){$('tt').textContent='Pas de parcelle ici';$('ss').textContent='Touche une parcelle dessinée.';return}
   const f=c.features[0],p=f.properties;
   if(sel)map.removeLayer(sel);
-  sel=L.geoJSON(f,{style:{color:'#2a2560',weight:3,fillColor:'#edb24a',fillOpacity:.35},interactive:false}).addTo(map);
+  sel=L.geoJSON(f,{style:{color:'#2a2560',weight:3,fillColor:'#edb24a',fillOpacity:.4},interactive:false}).addTo(map);
   const b=sel.getBounds();const h=window.innerWidth<900?Math.round(window.innerHeight*.30):0;
-  map.fitBounds(b,{paddingTopLeft:[window.innerWidth>=900?420:30,90],paddingBottomRight:[30,h+30],maxZoom:19,animate:true});
-  const ref=(p.section||'').replace(/^0+/,'')+' '+p.numero;
-  $('tt').textContent='Parcelle '+ref;$('ss').textContent=p.nom_com+' · '+p.code_insee;
-  const cen=b.getCenter();
-  $('chips').innerHTML='<span>'+fmt(p.contenance)+' m²</span><span id="chAlt">altitude…</span><span>'+esc(p.nom_com)+'</span>';
-  const idu=p.idu;
-  card('c-urba','Urbanisme','var(--p-blue)',sk);card('c-ris','Risques','var(--pink2)',sk);card('c-dvf','Ventes à proximité','var(--mint)',sk);
-  const q=$('body');
-  const act=document.createElement('div');act.className='act';const share=location.origin+location.pathname+'#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6);
-  act.innerHTML='<a href="https://www.google.com/maps/dir/?api=1&destination='+cen.lat+','+cen.lng+'" target="_blank" rel="noopener">Itinéraire</a><button type="button" id="sh">Partager</button><a class="or" href="/etude-parcellaire/" target="_blank" rel="noopener">Dossier complet de cette parcelle · 190 €</a>';
-  q.appendChild(act);
-  $('sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Parcelle '+ref+' · '+p.nom_com,url:share});else{await navigator.clipboard.writeText(share);$('sh').textContent='Lien copié'}}catch(e){}};
+  map.fitBounds(b,{paddingTopLeft:[window.innerWidth>=900?420:30,100],paddingBottomRight:[30,h+30],maxZoom:19});
+  const ref=(p.section||'').replace(/^0+/,'')+' '+p.numero;const cen=b.getCenter();
+  curP={idu:p.idu,f:f};
+  $('tt').textContent='Parcelle '+ref;$('ss').textContent=p.nom_com;
+  $('chips').innerHTML='<span>'+fmt(p.contenance)+' m²</span><span id="chAlt">…</span>';
+  card('c-urba','Zonage','var(--p-blue)','<p class="sk">…</p>');card('c-ris','Risques','var(--pink2)','<p class="sk">…</p>');card('c-dvf','Ventes autour','var(--mint)','<p class="sk">…</p>');
+  const act=document.createElement('div');act.className='act';
+  act.innerHTML='<button type="button" class="or" id="bAdd"></button><a href="/etude-parcellaire/#commande" id="bEtude">Voir l\'étude complète</a>';
+  $('body').appendChild(act);
+  $('bAdd').onclick=()=>{const i=SEL.findIndex(s=>s.idu===curP.idu);if(i>=0)SEL.splice(i,1);else if(SEL.length<MAX)SEL.push({idu:curP.idu,f:curP.f});tray();btnSel()};
+  btnSel();
+  const tz=document.createElement('p');tz.className='tz';tz.textContent='Dans l\'étude (PDF, 17 pages) : règlement du PLU, servitudes, risques à l\'adresse, relief et arbres au LiDAR, accès, marché, historique du site.';$('body').appendChild(tz);
   history.replaceState(null,'','#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6));
   const pt=encodeURIComponent(JSON.stringify({type:'Point',coordinates:[cen.lng,cen.lat]}));
-  /* altitude */
-  J('https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon='+cen.lng+'&lat='+cen.lat+'&resource=ign_rge_alti_wld&zonly=true').then(a=>{const z=a.elevations[0];$('chAlt').textContent=(z>-1000?fmt(z,0)+' m d\'altitude':'altitude n.c.')}).catch(()=>{$('chAlt').textContent='altitude n.c.'});
-  /* urbanisme */
+  J('https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon='+cen.lng+'&lat='+cen.lat+'&resource=ign_rge_alti_wld&zonly=true').then(a=>{const z=a.elevations[0];$('chAlt').textContent=z>-1000?fmt(z,0)+' m':'—'}).catch(()=>{$('chAlt').textContent='—'});
   J('https://apicarto.ign.fr/api/gpu/zone-urba?geom='+pt).then(u=>{
-   if(!u.features.length){card('c-urba','Urbanisme','var(--p-blue)','<p>Aucun zonage numérisé trouvé ici : commune au règlement national d\'urbanisme, ou document non publié au Géoportail de l\'urbanisme.</p><p class="m">Source : Géoportail de l\'urbanisme.</p>');return}
-   const z=u.features[0].properties;const t=ZT[z.typezone]||z.typezone;
-   card('c-urba','Urbanisme','var(--p-blue)','<p><span class="big">'+esc(z.libelle)+'</span><br>'+esc(t)+(z.libelong?' · '+esc(z.libelong):'')+'</p>'+(z.urlfic?'<p class="m"><a class="l" href="'+esc(z.urlfic)+'" target="_blank" rel="noopener">Ouvrir le règlement de la zone</a></p>':'')+'<p class="m">Information indicative, à confirmer auprès de la mairie. Source : Géoportail de l\'urbanisme.</p>')
-  }).catch(()=>card('c-urba','Urbanisme','var(--p-blue)','<p class="sk">Indisponible pour le moment.</p>'));
-  /* risques */
-  Promise.allSettled([J('https://georisques.gouv.fr/api/v1/gaspar/risques?latlon='+cen.lng+','+cen.lat+'&rayon=100'),J('https://georisques.gouv.fr/api/v1/rga?latlon='+cen.lng+','+cen.lat),J('https://georisques.gouv.fr/api/v1/zonage_sismique?latlon='+cen.lng+','+cen.lat)]).then(([g,r,s])=>{
-   let h='';
-   if(g.status==='fulfilled'){const d=(g.value.data||[]).find(x=>norm(x.libelle_commune)===norm(p.nom_com))||null;
-    if(d){h+='<div class="rk">'+d.risques_detail.map(x=>'<span>'+esc(x.libelle_risque_long)+'</span>').join('')+'</div><p class="m">Risques connus sur la commune (base GASPAR).</p>'}else h+='<p>Aucun risque recensé pour la commune dans GASPAR.</p>'}
-   const l=[];if(r.status==='fulfilled'&&r.value.exposition)l.push(['Argiles (retrait-gonflement)',r.value.exposition.replace('Exposition ','')]);
-   if(s.status==='fulfilled'){const d=(s.value.data||[]).find(x=>x.code_insee===p.code_insee);if(d)l.push(['Sismicité',d.zone_sismicite.replace(/^\d - /,'').toLowerCase()])}
-   if(l.length)h+='<div class="vt" style="margin-top:8px">'+l.map(x=>'<div><span class="a">'+x[0]+'</span><span class="b"></span><span class="c">'+esc(x[1])+'</span></div>').join('')+'</div>';
-   if(!h)h='<p class="sk">Indisponible pour le moment.</p>';
-   card('c-ris','Risques','var(--pink2)',h+'<p class="m">Source : Géorisques. Pour un risque précis à la parcelle, consulter l\'état des risques officiel.</p>')});
-  /* ventes */
+   if(!u.features.length){card('c-urba','Zonage','var(--p-blue)','<p>Pas de zonage numérisé ici.</p>');return}
+   const z=u.features[0].properties;card('c-urba','Zonage','var(--p-blue)','<p><span class="big">'+esc(z.libelle)+'</span> · '+esc(ZT[z.typezone]||z.typezone)+'</p>')
+  }).catch(()=>card('c-urba','Zonage','var(--p-blue)','<p class="sk">Indisponible.</p>'));
+  J('https://georisques.gouv.fr/api/v1/gaspar/risques?latlon='+cen.lng+','+cen.lat+'&rayon=100').then(g=>{
+   const dd=(g.data||[]).find(x=>norm(x.libelle_commune)===norm(p.nom_com));const n=dd?dd.risques_detail.length:0;
+   card('c-ris','Risques','var(--pink2)','<p><span class="big">'+n+'</span> risque'+(n>1?'s':'')+' recensé'+(n>1?'s':'')+' sur la commune</p>')
+  }).catch(()=>card('c-ris','Risques','var(--pink2)','<p class="sk">Indisponible.</p>'));
   const e=.0016;const bb=[b.getWest()-e,b.getSouth()-e,b.getEast()+e,b.getNorth()+e].join(',');
   J('https://apidf-preprod.cerema.fr/dvf_opendata/geomutations/?in_bbox='+bb+'&page_size=100').then(v=>{
-   const L2=(v.features||[]).map(x=>x.properties).filter(x=>x.datemut&&Number(x.valeurfonc)>0).sort((a,b)=>a.datemut<b.datemut?1:-1);
-   const own=L2.filter(x=>String(x.l_idpar).includes(idu));
-   const rows=(own.length?own:L2).slice(0,6);
-   if(!rows.length){card('c-dvf','Ventes à proximité','var(--mint)','<p>Aucune vente enregistrée autour de cette parcelle (hors Alsace-Moselle et Mayotte).</p><p class="m">Source : DVF, DGFiP via Cerema.</p>');return}
-   const tp=s=>{s=String(s||'').toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
-   card('c-dvf','Ventes '+(own.length?'sur cette parcelle':'à proximité'),'var(--mint)','<div class="vt">'+rows.map(x=>{const m=Number(x.sbati)>0?' · '+fmt(Number(x.valeurfonc)/Number(x.sbati))+' €/m² bâti':'';return '<div><span class="a">'+x.datemut.slice(0,4)+'</span><span class="b">'+esc(tp(x.libtypbien)||'Vente')+(Number(x.sbati)>0?' · '+fmt(x.sbati)+' m²':'')+m+'</span><span class="c">'+fmt(x.valeurfonc)+' €</span></div>'}).join('')+'</div><p class="m">'+(own.length?'':'Ventes dans un rayon d\'environ 150 m. ')+'Source : DVF, DGFiP via Cerema. €/m² = valeur ÷ surface bâtie, calculé ici.</p>')
-  }).catch(()=>card('c-dvf','Ventes à proximité','var(--mint)','<p class="sk">Indisponible pour le moment.</p>'));
- }catch(err){$('tt').textContent='Service momentanément indisponible';$('ss').textContent='Réessaie dans un instant.'}
+   const n=(v.features||[]).filter(x=>x.properties.datemut&&Number(x.properties.valeurfonc)>0).length;
+   card('c-dvf','Ventes autour','var(--mint)','<p><span class="big">'+n+'</span> vente'+(n>1?'s':'')+' enregistrée'+(n>1?'s':'')+' à proximité</p>')
+  }).catch(()=>card('c-dvf','Ventes autour','var(--mint)','<p class="sk">Indisponible.</p>'));
+ }catch(err){$('tt').textContent='Service indisponible';$('ss').textContent='Réessaie dans un instant.'}
 });
+try{const s=JSON.parse(localStorage.getItem('ck_parcelles')||'[]');s.slice(0,MAX).forEach(async idu=>{try{const c=await J('https://apicarto.ign.fr/api/cadastre/parcelle?code_insee='+idu.slice(0,5)+'&com_abs='+idu.slice(5,8)+'&section='+idu.slice(8,10)+'&numero='+idu.slice(10));if(c.features[0]&&!SEL.some(x=>x.idu===idu)){SEL.push({idu,f:c.features[0]});tray()}}catch(e){}})}catch(e){}
 
 /* lien partagé */
 (function(){const m=location.hash.match(/^#(-?\d+\.\d+),(-?\d+\.\d+)$/);if(!m)return;const ll=L.latLng(+m[1],+m[2]);map.setView(ll,18);setTimeout(()=>map.fire('click',{latlng:ll}),700)})();
