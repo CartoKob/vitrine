@@ -83,6 +83,17 @@ main .hero .intro{margin:0;font-size:15px;line-height:1.6;color:var(--muted);max
 .products{padding-top:0}
 .cp-feature{margin-top:56px}
 @media(max-width:860px){main .hero{grid-template-columns:1fr;gap:14px;padding-block:22px 18px}main .hero .intro{justify-self:start}}
+
+main .hero{padding-block:22px 18px;gap:30px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+main .hero h1{font-size:clamp(26px,3vw,38px);white-space:nowrap}
+main .hero .intro{font-size:14px;max-width:440px}
+.cp-canvas-block,.cp-feature .preview-heading{display:none}
+.cp-feature{margin-top:34px;border:1px solid var(--line);background:#fff;padding:26px 30px}
+.cp-foot{display:flex;align-items:center;justify-content:space-between;gap:30px;margin:0}
+.cp-foot-copy h2{font-size:24px;margin:0 0 8px}
+.cp-foot-copy p{margin:0 0 12px;font-size:14px}
+@media(max-width:860px){main .hero h1{white-space:normal;font-size:28px}.cp-foot{flex-direction:column;align-items:flex-start}}
+.cp-feature{display:none}main .hero{padding-bottom:26px}
 </style>
 </head>
 <body>
@@ -93,7 +104,7 @@ main .hero .intro{margin:0;font-size:15px;line-height:1.6;color:var(--muted);max
 
 <section id="produits" class="products"><div class="wrap"><div class="section-head"><div><p class="eyebrow">LA COLLECTION</p><h2>Des invitations à explorer.</h2></div><p>Choisissez votre point de départ.</p></div><div class="product-grid">
 
-<a class="product flagship" href="https://cartokob.github.io/cartokob-diagnostic/" target="_blank" rel="noopener"><div class="product-top"><span class="product-number">01</span><span class="product-theme">PRODUIT PHARE</span></div><div class="product-content"><span class="flagship-badge">CartoParcelle</span><div class="tags"><span class="tag">Accès libre</span><span>Territoire · Foncier · Analyse</span></div><h3>CartoParcelle</h3><p>Portrait de commune, diagnostic parcellaire, mutations DVF, Fichier Foncier, urbanisme et risques — à la parcelle près.</p><span class="text-link">Accéder à l'outil <span aria-hidden="true">↗</span></span></div></a>
+<a class="product flagship" href="https://cartokob.github.io/cartokob-diagnostic/" target="_blank" rel="noopener"><div class="product-top"><span class="product-number">01</span><span class="product-theme">PRODUIT PHARE</span></div><div class="product-content"><div class="tags"><span class="tag">Accès libre</span><span>Territoire · Foncier · Analyse</span></div><h3>CartoParcelle</h3><p>Portrait de commune, diagnostic parcellaire, mutations DVF, Fichier Foncier, urbanisme et risques — à la parcelle près.</p><span class="text-link">Accéder à l'outil <span aria-hidden="true">↗</span></span></div></a>
 
 <a class="product featured" href="etude/" target="_blank" rel="noopener"><div class="product-top"><span class="product-number">02</span><span class="product-theme">SUR COMMANDE</span></div><div class="product-content"><div class="tags"><span class="tag muted">Payant</span><span>LiDAR HD · Nuage 3D · Étude</span></div><h3>Analyse LiDAR</h3><p>Tracez votre zone sur la carte : recevez le nuage de points 3D interactif, ou l'étude cartographique complète en PDF. Livraison par e-mail.</p><span class="text-link">Commander <span aria-hidden="true">→</span></span></div></a>
 
