@@ -87,7 +87,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 
 <div class="bas" id="bas">
   <div class="infos">
-    <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 9 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
+    <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
     <div class="prix" id="prix">3 × 9 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
@@ -225,8 +225,8 @@ function majBouton(){
     $('note').textContent = 'En lançant le scan, tu demandes son exécution immédiate (pas de rétractation).';
   } else {
     puce.style.display = 'none'; $('prix').textContent = '9 €';
-    $('btnScan').textContent = 'Scanner · 3 zones pour 9 €';
-    $('sous').textContent = '3 zones pour 9 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
+    $('btnScan').textContent = 'Scanner · 3 zones pour 3 €';
+    $('sous').textContent = '3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
     $('note').textContent = 'Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe';
   }
 }
