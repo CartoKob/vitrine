@@ -105,6 +105,14 @@ footer a{color:var(--muted)}
  #carte{height:420px}.wrap{width:calc(100% - 32px)}header.top nav a:not(:last-child){display:none}
  .row2{grid-template-columns:1fr}
 }
+
+/* responsive mobile */
+.hero>*,.order>*,.ex>*,.row2>*{min-width:0}
+.viewer{max-width:100%;overflow:hidden}
+.thumbs{max-width:100%}
+img,svg,video,iframe{max-width:100%}
+@media(max-width:900px){.hero,.order,.ex{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){header.top .brand{font-size:20px}h1{font-size:clamp(30px,9vw,40px)}.thumbs button{width:76px}}
 </style>
 </head>
 <body>
