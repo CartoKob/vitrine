@@ -99,6 +99,8 @@ body{font-size:14px;background:#efe6d2}
 .rw:first-child{border-top:0}.rw span{color:var(--navy2);font-weight:600;flex:none}.rw b{font-weight:800;text-align:right}
 .tz{font-size:11.5px}
 @media(min-width:900px){#sheet{width:360px;height:auto}}
+.nb{width:28px;height:28px;border-radius:50%;background:var(--gold);border:2px solid var(--navy);color:var(--navy);font:800 14px/24px var(--sans);text-align:center;box-shadow:2px 2px 0 var(--navy)}
+#tray #trT{background:none;border:0;padding:0 2px;height:32px;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -110,7 +112,7 @@ body{font-size:14px;background:#efe6d2}
  <button class="rd" id="fond" aria-label="Photo aérienne"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
 </div>
 <div id="zz"><button type="button" data-z="12">Ville</button><button type="button" data-z="15.5">Quartier</button><button type="button" data-z="17.5">Rue</button><button type="button" data-z="19">Parcelle</button></div>
-<div id="tray"><span id="trT"></span><button type="button" id="trGo">Parcelle à la loupe</button><button type="button" id="trX" aria-label="Vider la sélection">×</button></div>
+<div id="tray"><button type="button" id="trT" title="Voir ma sélection"></button><button type="button" id="trGo">Parcelle à la loupe</button><button type="button" id="trX" aria-label="Vider la sélection">×</button></div>
 <div id="hint">Cherche une ville, ou touche la carte pour zoomer</div>
 
 <section id="sheet" aria-live="polite">
@@ -178,12 +180,13 @@ const LP='<svg class="loupe" viewBox="0 0 64 64" aria-hidden="true" style="width
 const PRIX={1:90,2:100,3:120,4:135,5:150};
 const MAX=5;let SEL=[];const selLayer=L.featureGroup().addTo(map);let curP=null;
 function card(id,titre,col,html){let e=$(id);if(!e){e=document.createElement('div');e.className='cd';e.id=id;$('body').appendChild(e)}e.innerHTML='<h2><i style="background:'+col+'"></i>'+titre+'</h2>'+html}
-function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n)return;$('trT').innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+'</b> · '+PRIX[n]+' €';
- selLayer.clearLayers();SEL.forEach(s=>L.geoJSON(s.f,{style:{color:'#2a2560',weight:2,dashArray:'5 4',fillColor:'#2a2560',fillOpacity:.12},interactive:false}).addTo(selLayer));
+function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n)return;$('trT').innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+'</b> · '+PRIX[n]+' € · voir ⌖';
+ selLayer.clearLayers();SEL.forEach((s,i)=>{const g=L.geoJSON(s.f,{style:{color:'#2a2560',weight:2,dashArray:'5 4',fillColor:'#2a2560',fillOpacity:.12},interactive:false}).addTo(selLayer);L.marker(g.getBounds().getCenter(),{icon:L.divIcon({className:'',html:'<div class="nb">'+(i+1)+'</div>',iconSize:[28,28],iconAnchor:[14,14]})}).on('click',()=>map.fitBounds(g.getBounds(),{padding:[60,60],maxZoom:19})).addTo(selLayer)});
  try{localStorage.setItem('ck_parcelles',JSON.stringify(SEL.map(s=>s.idu)))}catch(e){}}
 function btnSel(){const b=$('bAdd');if(!b||!curP)return;const has=SEL.some(s=>s.idu===curP.idu);b.textContent=has?'✓ Sélectionnée':(SEL.length>=MAX?'5 maximum':'+ Ajouter ('+SEL.length+'/'+MAX+')');b.disabled=!has&&SEL.length>=MAX;b.classList.toggle('on',has)}
 const goEtude=()=>{const ids=SEL.map(x=>x.idu);try{localStorage.setItem('ck_parcelles',JSON.stringify(ids))}catch(e){}location.href='/etude-parcellaire/'+(ids.length?'?p='+ids.join(','):'')+'#commande'};
 $('trGo').onclick=goEtude;
+$('trT').onclick=()=>{if(SEL.length)map.fitBounds(selLayer.getBounds(),{padding:[70,70],maxZoom:17});etat(null)};
 $('trX').onclick=()=>{SEL=[];tray();try{localStorage.removeItem('ck_parcelles')}catch(e){}btnSel()};
 
 map.on('click',async ev=>{
