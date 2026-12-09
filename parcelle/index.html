@@ -121,7 +121,7 @@ const alle=(ll,z)=>{map.setView(ll,z,{animate:true});sg.style.display='none';$('
 $('q').addEventListener('input',()=>{clearTimeout(tm);const q=$('q').value.trim();if(q.length<2){sg.style.display='none';return}
  tm=setTimeout(async()=>{
   const [c,a]=await Promise.all([
-   fetch('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(q)+'&fields=nom,centre,codesPostaux,departement&boost=population&limit=5').then(r=>r.json()).catch(()=>[]),
+   fetch('https://geo.api.gouv.fr/communes?nom='+encodeURIComponent(q)+'&fields=nom,centre,codesPostaux,departement,population&limit=30').then(r=>r.json()).then(l=>Array.isArray(l)?l.sort((a,b)=>(b.population||0)-(a.population||0)).slice(0,6):[]).catch(()=>[]),
    (q.length>=4&&/[0-9 ]/.test(q))?fetch('https://data.geopf.fr/geocodage/search?limit=3&type=housenumber&type=street&q='+encodeURIComponent(q)).then(r=>r.json()).then(j=>j.features||[]).catch(()=>[]):Promise.resolve([])]);
   sg.innerHTML='';
   (Array.isArray(c)?c:[]).forEach(x=>{if(!x.centre)return;const b=document.createElement('button');b.type='button';b.innerHTML=esc(x.nom)+'<small>Commune · '+esc((x.departement&&x.departement.nom)||'')+(x.codesPostaux&&x.codesPostaux[0]?' · '+x.codesPostaux[0]:'')+'</small>';
