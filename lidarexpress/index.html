@@ -100,6 +100,29 @@ body{background:var(--cream)}
 .offre ul li::marker{color:var(--pink)}
 #btnGerer{display:none;margin:8px auto 0;font:inherit;font-weight:600;font-size:.76rem;background:none;border:0;text-decoration:underline;color:var(--navy);cursor:pointer}
 #btnScan,#btnGerer{white-space:nowrap}
+
+/* allègement */
+.marque{display:flex;align-items:center;gap:8px;margin:0}
+.marque .badge-logo{width:42px;height:42px;flex:none;border-radius:13px}.marque .badge-logo img{width:26px;height:26px}
+.recherche{flex:1;min-width:0;padding:3px 4px 3px 14px;box-shadow:2px 2px 0 var(--navy)}
+.recherche input{padding:8px 0}
+.rond{width:38px;height:38px}.rond svg{width:18px;height:18px}
+#puce{margin-left:0;flex:none;padding:4px 10px;font-size:.78rem;box-shadow:2px 2px 0 var(--navy)}
+.bas{border-radius:20px;padding:6px 12px 10px;box-shadow:3px 3px 0 var(--navy)}
+.bas .st{display:none}
+.poi{display:block;width:100%;border:0;background:none;padding:4px 0 6px;cursor:pointer}
+.poi i{display:block;width:40px;height:5px;border-radius:9px;background:#bdb6d6;margin:0 auto}
+.infos{margin-bottom:8px;gap:10px}
+.infos .t{font-size:.98rem}.infos .s{font-size:.74rem;margin-top:2px;line-height:1.3}
+.prix{min-width:44px;height:44px;font-size:.95rem;transform:none;box-shadow:2px 2px 0 var(--navy)}
+.gros{min-height:48px;font-size:.98rem;box-shadow:3px 3px 0 var(--navy)}
+.abo{margin-top:8px;padding:8px 12px;font-size:.82rem;box-shadow:2px 2px 0 var(--navy)}
+.note{font-size:.68rem;margin-top:8px;line-height:1.35}
+.bas.min .s,.bas.min .note,.bas.min .abo,.bas.min #btnGerer{display:none!important}
+.bas.min .infos{margin-bottom:6px}
+#zz{position:fixed;z-index:480;right:12px;top:max(64px,calc(env(safe-area-inset-top) + 58px));display:flex;flex-direction:column;gap:6px}
+#zz button{font:inherit;font-weight:700;font-size:12px;border:var(--ol);border-radius:99px;background:var(--white);color:var(--navy);padding:0 12px;height:30px;cursor:pointer;box-shadow:2px 2px 0 var(--navy)}
+@media(min-width:900px){#zz{left:500px;right:auto;top:24px}}
 </style>
 
 </head>
@@ -107,16 +130,16 @@ body{background:var(--cream)}
 <div id="carte"></div>
 
 <div class="haut">
-  <div class="marque"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="28" height="28"></span><div class="ti"><b>LiDAR Express</b><small>by CartoKob · scanne ton quartier en 3D</small></div><span id="puce"></span></div>
-  <div class="recherche">
+  <div class="marque"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="28" height="28"></span><div class="recherche">
     <input id="adresse" type="search" placeholder="Adresse ou ville" autocomplete="off" enterkeyhint="search" aria-label="Adresse">
     <button class="rond" id="btnLoc" type="button" aria-label="Me localiser" title="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <button class="rond" id="btnFond" type="button" aria-label="Photo aérienne" title="Photo aérienne / plan"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
-  </div>
+  </div><span id="puce"></span></div>
   <div class="sugg" id="sugg"></div>
 </div>
 
-<div class="bas" id="bas"><span class="st" style="right:-8px;top:-18px"><svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#e58a9b" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span class="st" style="left:18px;top:-20px"><svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#edb24a" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+<div id="zz"><button type="button" data-z="12">Ville</button><button type="button" data-z="15.5">Quartier</button><button type="button" data-z="17.5">Zone</button></div>
+<div class="bas" id="bas"><button class="poi" id="bHandle" type="button" aria-label="Réduire ou agrandir"><i></i></button><span class="st" style="right:-8px;top:-18px"><svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#e58a9b" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span class="st" style="left:18px;top:-20px"><svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#edb24a" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
   <div class="infos">
     <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
     <div class="prix" id="prix">3 €</div>
@@ -181,7 +204,8 @@ const plan = L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'), 
 const ortho = L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'), {maxZoom:19, attribution:'© IGN'});
 const map = L.map('carte', {center:[46.6, 2.4], zoom:6, minZoom:5, maxZoom:19, layers:[plan], zoomControl:false});
 let photo = false;
-const cadre = L.rectangle([[0,0],[0,0]], {color:'#2a2560', weight:4, dashArray:'10 7', fillColor:'#edb24a', fillOpacity:.28, interactive:false}).addTo(map);
+const masque = L.polygon([[[85,-180],[85,180],[-85,180],[-85,-180]],[[0,0],[0,0],[0,0],[0,0]]], {stroke:false, fillColor:'#2a2560', fillOpacity:0, interactive:false}).addTo(map);
+const cadre = L.rectangle([[0,0],[0,0]], {color:'#2a2560', weight:3, fillColor:'#edb24a', fillOpacity:.15, interactive:false}).addTo(map);
 let bbox = null, nomZone = '';
 
 function boite(c){
@@ -193,7 +217,8 @@ function maj(){
   const c = map.getCenter(); bbox = boite(c);
   cadre.setBounds([[bbox.s,bbox.w],[bbox.n,bbox.e]]);
   const zoomOk = map.getZoom() >= CONFIG.zoomMin, fr = dansFrance(bbox);
-  cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .28 : .06});
+  cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .15 : .05});
+  masque.setLatLngs([[[85,-180],[85,180],[-85,180],[-85,-180]],[[bbox.s,bbox.w],[bbox.s,bbox.e],[bbox.n,bbox.e],[bbox.n,bbox.w]]]); masque.setStyle({fillOpacity: zoomOk ? .42 : 0});
   $('btnScan').disabled = !(zoomOk && fr);
   $('titre').textContent = !fr ? 'Zone hors France métropolitaine' : (zoomOk ? 'Ta zone est prête' : 'Zoome pour placer le cadre');
 }
@@ -400,6 +425,12 @@ if (new URLSearchParams(location.search).get('paiement') === 'ok'){
 })();
 try{if(!localStorage.getItem('ck_hello')){$('hello').style.display='flex'}}catch(e){}
 $('helloOk').onclick=()=>{$('hello').style.display='none';try{localStorage.setItem('ck_hello','1')}catch(e){}};
+
+/* ergonomie : zoom rapide, panneau rétractable */
+document.querySelectorAll('#zz button').forEach(b => b.onclick = () => map.setView(map.getCenter(), +b.dataset.z, {animate:true}));
+map.on('click', e => { if (map.getZoom() < CONFIG.zoomMin) map.setView(e.latlng, 17, {animate:true}); });
+$('bHandle').onclick = () => $('bas').classList.toggle('min');
+map.on('dragstart', () => $('bas').classList.add('min'));
 </script>
 </body>
 </html>
