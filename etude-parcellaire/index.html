@@ -317,5 +317,12 @@ $('exImg').onclick=()=>{$('lbImg').src=$('exImg').src;$('lb').style.display='fle
 $('lb').onclick=()=>{$('lb').style.display='none'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').style.display='none'});
 </script>
+<script>
+(function(){try{if(new URLSearchParams(location.search).get('paiement')!=='ok')return;
+var d=document.createElement('div');d.setAttribute('role','status');
+d.style.cssText='position:sticky;top:0;z-index:50;background:#101f52;color:#fff;padding:14px 18px;text-align:center;font:600 15px/1.4 Arial,sans-serif';
+d.textContent='Paiement reçu, merci. Votre étude vous sera envoyée par e-mail sous 3 jours ouvrés.';
+document.body.insertBefore(d,document.body.firstChild);}catch(e){}})();
+</script>
 </body>
 </html>
