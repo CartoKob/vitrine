@@ -87,6 +87,18 @@ body{background:var(--cream)}
 #cookies button.o{background:var(--gold);color:var(--navy);border-color:var(--gold)}
 #cookies a{color:var(--cream)}
 @media(min-width:900px){.haut{left:24px;right:auto;margin:0;width:460px}.bas{left:24px;right:auto;margin:0;width:460px;bottom:24px}}
+.offres{display:grid;gap:10px;margin:12px 0 4px}
+.offre{position:relative;display:block;border:var(--ol);border-radius:18px;padding:12px 14px 12px 44px;background:var(--cream);cursor:pointer;margin:0}
+.offre input{position:absolute;left:14px;top:16px;width:20px;height:20px;accent-color:var(--navy)}
+.offre b{font-size:1.02rem;font-weight:800;display:block}
+.offre .pr{position:absolute;right:14px;top:10px;font-weight:800;font-size:1.15rem}
+.offre span.d{font-size:.78rem;font-weight:500;color:var(--navy2);line-height:1.35;display:block;margin-top:2px;padding-right:70px}
+.offre:has(input:checked){background:var(--p-gold);box-shadow:4px 4px 0 var(--navy)}
+.offre.top{background:#fde3ea}.offre.top:has(input:checked){background:#fbc9d6}
+.offre .ruban{position:absolute;right:12px;top:-12px;background:var(--pink2);border:2px solid var(--navy);border-radius:99px;font-size:.68rem;font-weight:800;padding:2px 10px;transform:rotate(3deg)}
+.offre ul{margin:6px 0 0;padding-left:16px;font-size:.76rem;font-weight:600;line-height:1.5}
+.offre ul li::marker{color:var(--pink)}
+#btnGerer{display:none;margin:8px auto 0;font:inherit;font-weight:600;font-size:.76rem;background:none;border:0;text-decoration:underline;color:var(--navy);cursor:pointer}
 </style>
 
 </head>
@@ -109,20 +121,27 @@ body{background:var(--cream)}
     <div class="prix" id="prix">3 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
+  <button class="abo" id="btnAbo" type="button">∞ Illimité · 20 €/mois · jusqu'à 10 scans par jour</button>
   <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
+  <button id="btnGerer" type="button">Gérer mon abonnement</button>
 </div>
 
 <div class="voile" id="voile">
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fTitre">
-    <h2 id="fTitre">3 scans pour 3 €</h2>
-    <p class="sub" id="fSub">Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.</p>
+    <h2 id="fTitre">Choisis ta formule</h2>
+    <div class="offres">
+      <label class="offre"><input type="radio" name="offre" value="pack3"><b>3 scans</b><span class="pr">3 €</span><span class="d">Un carnet personnel : tes 3 zones à utiliser quand tu veux pendant 12 mois. Sans compte.</span></label>
+      <label class="offre top"><span class="ruban">Le plus malin</span><input type="radio" name="offre" value="abo" checked><b>Illimité</b><span class="pr">20 €<small style="font-size:.65rem;font-weight:700">/mois</small></span>
+        <ul><li>Jusqu'à 10 scans par jour</li><li>Sans engagement, résiliable en 1 clic</li><li>Ton lien d'accès perso, aucun compte</li></ul></label>
+    </div>
+    <p class="sub" id="fSub" style="margin-top:10px"></p>
     <form id="form" novalidate>
       <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Ton e-mail" required>
       <input class="hp" id="site" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="coche"><input type="checkbox" id="cgv"><span>J'accepte les <a href="/cgv/" target="_blank" rel="noopener">conditions de vente</a>.</span></label>
-      <label class="coche"><input type="checkbox" id="retract"><span>Je veux utiliser mes scans tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.</span></label>
+      <label class="coche"><input type="checkbox" id="retract"><span id="txtRetract">Je veux utiliser le service tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.</span></label>
       <div class="etat" id="etat" role="alert"></div>
-      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 3 € · 3 scans</button>
+      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer</button>
       <div class="moyens">Apple Pay · Google Pay · carte bancaire</div>
       <button class="lien" id="btnFermer" type="button">Retour à la carte</button>
     </form>
@@ -220,7 +239,15 @@ $('adresse').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b 
 map.on('click', () => { $('sugg').style.display = 'none'; });
 
 /* ===== carnet de scans (crédits) ===== */
-let carnet = null, credits = null;
+let carnet = null, credits = null, estAbo = false, aboActif = true;
+function offre(){ const r = document.querySelector('input[name=offre]:checked'); return r ? r.value : 'abo'; }
+function majOffre(){
+  const abo = offre() === 'abo';
+  $('fSub').textContent = abo ? '20 € par mois, jusqu\'à 10 scans par jour. Tu peux résilier quand tu veux : l\'accès reste actif jusqu\'à la fin du mois payé.' : 'Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.';
+  $('btnPayer').textContent = abo ? 'S\'abonner · 20 €/mois' : 'Payer 3 € · 3 scans';
+  $('txtRetract').textContent = abo ? 'Je veux accéder au service tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.' : 'Je veux utiliser mes scans tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.';
+}
+document.querySelectorAll('input[name=offre]').forEach(r => r.addEventListener('change', majOffre));
 (function(){
   const q = new URLSearchParams(location.search).get('c');
   try { if (q && /^\w{24}$/.test(q)) localStorage.setItem('ck_carnet', q); carnet = localStorage.getItem('ck_carnet'); } catch(e){ carnet = (q && /^\w{24}$/.test(q)) ? q : null; }
@@ -230,13 +257,25 @@ async function majCredits(){
   if (!carnet){ credits = null; return majBouton(); }
   try {
     const r = await fetch(CONFIG.apiBase + '/credits/' + carnet);
-    if (r.ok){ const j = await r.json(); credits = j.credits; } else if (r.status === 404){ carnet = null; try { localStorage.removeItem('ck_carnet'); } catch(e){} credits = null; }
+    if (r.ok){ const j = await r.json(); credits = j.credits; estAbo = !!j.abo; aboActif = j.abo ? !!j.actif : true; } else if (r.status === 404){ carnet = null; try { localStorage.removeItem('ck_carnet'); } catch(e){} credits = null; }
   } catch(e){}
   majBouton();
 }
 function majBouton(){
   const puce = $('puce');
-  if (carnet && credits != null){
+  $('btnGerer').style.display = (carnet && estAbo) ? 'block' : 'none';
+  $('btnAbo').style.display = (carnet && estAbo && aboActif) ? 'none' : 'block';
+  if (carnet && credits != null && estAbo){
+    puce.style.display = 'inline-block'; puce.textContent = aboActif ? '∞ Illimité' : 'Abo terminé';
+    if (!aboActif){
+      $('prix').textContent = '20 €'; $('btnScan').textContent = 'Reprendre l\'abonnement';
+      $('sous').textContent = 'Ton abonnement est terminé'; $('note').textContent = 'Illimité : jusqu\'à 10 scans par jour, sans engagement.';
+    } else {
+      $('prix').textContent = '∞'; $('btnScan').textContent = credits > 0 ? 'Scanner cette zone' : 'Limite du jour atteinte';
+      $('sous').textContent = credits > 0 ? 'Il te reste ' + credits + (credits > 1 ? ' scans' : ' scan') + ' aujourd\'hui · prêt en général sous 15 min' : 'Reviens demain : 10 scans par jour maximum';
+      $('note').textContent = 'En lançant le scan, tu demandes son exécution immédiate (pas de rétractation).';
+    }
+  } else if (carnet && credits != null){
     puce.style.display = 'inline-block'; puce.textContent = credits + (credits > 1 ? ' scans' : ' scan');
     $('prix').textContent = credits + ' ×';
     $('btnScan').textContent = credits > 0 ? 'Scanner cette zone · 1 scan' : 'Reprendre un pack · 3 €';
@@ -280,8 +319,21 @@ async function lancerScan(){
   }
 }
 $('btnScan').onclick = () => {
-  if (carnet && credits > 0) return lancerScan();
-  $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
+  if (carnet && credits > 0 && (!estAbo || aboActif)) return lancerScan();
+  if (carnet && estAbo && aboActif) return;      // limite du jour atteinte
+  ouvrirFeuille(estAbo ? 'abo' : null);
+};
+function ouvrirFeuille(o){
+  if (o){ const r = document.querySelector('input[name=offre][value=' + o + ']'); if (r) r.checked = true; }
+  majOffre(); $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
+}
+$('btnAbo').onclick = () => ouvrirFeuille('abo');
+$('btnGerer').onclick = async () => {
+  $('btnGerer').textContent = 'Un instant…';
+  try {
+    const r = await fetch(CONFIG.apiBase + '/portail', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: carnet }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.erreur || 'Erreur'); location.href = j.url;
+  } catch(e){ $('btnGerer').textContent = 'Oups : ' + e.message; }
 };
 $('btnFermer').onclick = () => { $('voile').style.display = 'none'; };
 $('form').addEventListener('submit', async ev => {
@@ -291,7 +343,7 @@ $('form').addEventListener('submit', async ev => {
   try {
     const r = await fetch(CONFIG.apiBase + '/commande', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ produit:'pack3', email: $('email').value.trim(), cgv:true, retractation:true })
+      body: JSON.stringify({ produit: offre(), email: $('email').value.trim(), cgv:true, retractation:true })
     });
     const j = await r.json();
     if (!r.ok) throw new Error(j.erreur || 'Erreur');
@@ -299,7 +351,7 @@ $('form').addEventListener('submit', async ev => {
     location.href = j.url;
   } catch(e){
     $('etat').textContent = 'Oups, ça n\'a pas marché : ' + e.message;
-    btn.textContent = 'Payer 3 € · 3 scans'; majPayer();
+    majOffre(); majPayer();
   }
 });
 
@@ -334,7 +386,7 @@ function afficherSuivi(titre, texte, suivre, mode){
   sonde();
 }
 if (new URLSearchParams(location.search).get('paiement') === 'ok'){
-  afficherSuivi('Paiement reçu', 'On prépare ton carnet de 3 scans, ça ne prend que quelques secondes.', true);
+  afficherSuivi('Paiement reçu', 'On prépare ton accès, ça ne prend que quelques secondes.', true);
 }
 
 /* ===== cookies : choix mémorisé, rien d'optionnel n'est chargé ===== */
