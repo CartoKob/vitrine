@@ -46,7 +46,7 @@ body{background:var(--cream)}
 .gros:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--navy)}
 .note{font-size:.72rem;font-weight:500;color:var(--navy2);text-align:center;margin-top:11px;line-height:1.4}
 .note a{color:inherit;text-decoration:underline}
-.abo{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:.86rem;color:var(--navy);background:var(--pink2);border:var(--ol);border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
+.abo{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:.86rem;white-space:nowrap;color:var(--navy);background:var(--pink2);border:var(--ol);border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
 /* feuille */
 .voile{position:fixed;inset:0;z-index:960;background:rgba(42,37,96,.5);display:none;align-items:flex-end;justify-content:center}
 .feuille{background:var(--cream);width:100%;max-width:540px;border:var(--ol);border-bottom:0;border-radius:28px 28px 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;box-shadow:0 -6px 0 var(--navy)}
@@ -99,6 +99,7 @@ body{background:var(--cream)}
 .offre ul{margin:6px 0 0;padding-left:16px;font-size:.76rem;font-weight:600;line-height:1.5}
 .offre ul li::marker{color:var(--pink)}
 #btnGerer{display:none;margin:8px auto 0;font:inherit;font-weight:600;font-size:.76rem;background:none;border:0;text-decoration:underline;color:var(--navy);cursor:pointer}
+#btnScan,#btnGerer{white-space:nowrap}
 </style>
 
 </head>
@@ -121,7 +122,7 @@ body{background:var(--cream)}
     <div class="prix" id="prix">3 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
-  <button class="abo" id="btnAbo" type="button">∞ Illimité · 20 €/mois · jusqu'à 10 scans par jour</button>
+  <button class="abo" id="btnAbo" type="button">∞ Illimité · 20 €/mois</button>
   <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
   <button id="btnGerer" type="button">Gérer mon abonnement</button>
 </div>
