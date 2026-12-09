@@ -1,0 +1,67 @@
+/* CartoKob — identité dessinée à la main (signature Instagram) */
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(/fonts/poppins-600.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(/fonts/poppins-700.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:800;font-display:swap;src:url(/fonts/poppins-800.woff2) format("woff2")}
+:root{--cream:#f7f0e0;--cream2:#efe4cf;--navy:#2a2560;--navy2:#5b5690;--globe:#192b69;--blue:#508ad4;--pink:#e58a9b;--pink2:#ef9fbc;--gold:#edb24a;--teal:#54a4af;--lilac:#c9bdf0;--mint:#aececa;--p-blue:#acc2db;--p-gold:#f3d49c;--white:#fffdf8;--sans:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--ol:2.5px solid var(--navy);--sh:5px 5px 0 var(--navy)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--cream)}
+body{margin:0;background:var(--cream);color:var(--navy);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,svg,canvas{max-width:100%}
+.wrap{width:min(1200px,calc(100% - 44px));margin-inline:auto}
+.skip{position:fixed;top:-100px;z-index:99;background:#fff;padding:12px}.skip:focus{top:8px;left:8px}
+.hp{position:absolute;left:-9999px}
+/* pastilles et étoiles flottantes */
+.deco{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.dot{position:absolute;border-radius:50%;animation:bob 7s ease-in-out infinite}
+.star{position:absolute;width:34px;height:34px;animation:twk 4.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px)}}
+@keyframes twk{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(14deg)}}
+/* header */
+.top{position:sticky;top:0;z-index:60;background:rgba(246,238,223,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:var(--ol);padding-top:env(safe-area-inset-top)}
+.top .in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:800;font-size:23px;letter-spacing:-.02em}
+.badge-logo{display:grid;place-items:center;width:42px;height:42px;background:var(--white);border:var(--ol);border-radius:13px;box-shadow:3px 3px 0 var(--navy)}
+.badge-logo img{width:28px;height:28px}
+nav{display:flex;align-items:center;gap:4px}
+nav a{padding:8px 14px;border-radius:99px;font-weight:600;font-size:14.5px;transition:.15s}
+nav a:hover{background:var(--navy);color:var(--cream)}
+.account{font:inherit;font-weight:700;font-size:14.5px;background:var(--gold);color:var(--navy);border:var(--ol);border-radius:99px;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--navy);margin-left:8px;transition:transform .15s,box-shadow .15s}
+.account:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--navy)}
+/* boutons sticker */
+.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:16px;border:var(--ol);border-radius:99px;padding:14px 26px;background:var(--white);color:var(--navy);cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--navy)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--navy)}
+.btn.gold{background:var(--gold)}.btn.pink{background:var(--pink)}.btn.blue{background:var(--blue);color:#fff}
+/* titres */
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,6.6vw,84px)}
+h2{font-size:clamp(30px,4.2vw,52px)}
+.hl{position:relative;display:inline-block;white-space:nowrap;z-index:0}
+.hl::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-.08em;height:.42em;z-index:-1;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M4 20 C30 6 52 28 80 15 S130 6 160 18 S215 26 242 12 S284 8 296 16' fill='none' stroke='%23edb24a' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E")}
+.hl.pk::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 30' preserveAspectRatio='none'%3E%3Cpath d='M4 20 C30 6 52 28 80 15 S130 6 160 18 S215 26 242 12 S284 8 296 16' fill='none' stroke='%23ef9fbc' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E")}
+.eyebrow{display:inline-block;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:var(--white);border:var(--ol);border-radius:99px;padding:6px 14px;box-shadow:3px 3px 0 var(--navy);margin:0 0 18px;transform:rotate(-1.5deg)}
+.lead{font-size:clamp(17px,1.7vw,20px);font-weight:500;color:var(--navy2);margin:0}
+/* cartes sticker */
+.sticker{background:var(--white);border:var(--ol);border-radius:24px;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+a.sticker:hover{transform:translate(-3px,-3px) rotate(-.6deg);box-shadow:9px 9px 0 var(--navy)}
+.c-gold{background:var(--p-gold)}.c-pink{background:var(--pink2)}.c-blue{background:var(--p-blue)}.c-teal{background:var(--mint)}.c-lilac{background:var(--lilac)}.c-cream{background:var(--white)}
+.tag{display:inline-block;font-weight:700;font-size:12.5px;border:2px solid var(--navy);border-radius:99px;padding:3px 12px;background:var(--white)}
+/* footer */
+footer{background:var(--navy);color:var(--cream);border-top:var(--ol);padding:34px 0 calc(34px + env(safe-area-inset-bottom));font-size:14.5px;font-weight:500}
+footer .in{display:flex;flex-wrap:wrap;gap:14px 34px;justify-content:space-between;align-items:center}
+footer .brand{color:var(--cream);font-size:19px}footer a:hover{text-decoration:underline}
+footer .badge-logo{width:34px;height:34px;border-radius:10px;box-shadow:none}footer .badge-logo img{width:22px;height:22px}
+/* apparition */
+.rv{opacity:0;transform:translateY(22px) rotate(.4deg);transition:opacity .6s,transform .6s}.rv.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dot,.star{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){
+ .wrap{width:calc(100% - 32px)}
+ .top .in{height:auto;padding:10px 0;flex-wrap:wrap;gap:8px}
+ nav{width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}nav::-webkit-scrollbar{display:none}
+ nav a{white-space:nowrap;flex:none;border:2px solid var(--navy);background:var(--white);padding:6px 13px;font-size:13.5px}
+ .account{flex:none;white-space:nowrap;margin-left:2px;padding:6px 14px;font-size:13.5px}
+ .brand{font-size:20px}
+ footer .in{flex-direction:column;align-items:flex-start}
+}

@@ -2,139 +2,76 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070b18">
-<title>CartoKob — Une autre lecture des territoires</title>
+<meta name="theme-color" content="#f7f0e0">
+<title>CartoKob — Voir le territoire autrement</title>
 <meta name="description" content="Découvrez les produits cartographiques interactifs de CartoKob. Explorez les cartes et trouvez un nouveau regard sur les territoires.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" type="image/svg+xml">
+<link rel="preload" href="/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ck.css">
 <style>
-:root{--bg:#070b18;--bg2:#0c1226;--card:rgba(255,255,255,.045);--card-h:rgba(255,255,255,.075);--line:rgba(255,255,255,.11);--ink:#f2f5ff;--mute:#9aa6c4;--blue:#4d7dff;--cyan:#38e1ff;--violet:#8a6bff;--grad:linear-gradient(120deg,#38e1ff 0%,#4d7dff 45%,#8a6bff 100%);--r:22px;--sans:"Inter","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
-body{margin:0;background:transparent;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img,canvas{max-width:100%}
-.wrap{width:min(1240px,calc(100% - 48px));margin-inline:auto}
-.skip{position:fixed;top:-100px;z-index:99;background:#fff;color:#000;padding:12px}.skip:focus{top:8px;left:8px}
-.hp{position:absolute;left:-9999px}
-/* fond */
-.glow{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 85% -10%,rgba(77,125,255,.28),transparent 60%),radial-gradient(700px 480px at -10% 30%,rgba(56,225,255,.12),transparent 60%),radial-gradient(800px 600px at 60% 110%,rgba(138,107,255,.16),transparent 60%)}
-/* header */
-.top{position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);background:rgba(7,11,24,.62);border-bottom:1px solid var(--line)}
-.top .in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
-.brand{display:inline-flex;align-items:center;gap:11px;font-weight:800;font-size:21px;letter-spacing:-.03em}
-.brand img{width:30px;height:30px}
-nav{display:flex;align-items:center;gap:6px}
-nav a{padding:9px 14px;border-radius:99px;font-size:14.5px;color:var(--mute);transition:.2s}
-nav a:hover{color:var(--ink);background:var(--card)}
-.account{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 18px;cursor:pointer;margin-left:6px;transition:.2s}
-.account:hover{background:var(--card-h);border-color:rgba(255,255,255,.25)}
-/* boutons */
-.btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:15.5px;border-radius:99px;padding:15px 26px;border:1px solid var(--line);cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s;color:var(--ink);background:var(--card)}
-.btn:hover{transform:translateY(-2px);background:var(--card-h)}
-.btn.primary{background:var(--grad);border:0;color:#04091a;box-shadow:0 10px 40px -8px rgba(77,125,255,.7)}
-.btn.primary:hover{box-shadow:0 14px 50px -6px rgba(56,225,255,.65)}
-/* hero */
-.hero{position:relative;padding:clamp(56px,9vw,120px) 0 clamp(40px,6vw,70px);min-height:min(760px,92svh);display:flex;align-items:center}
-#pc{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.95;mask-image:linear-gradient(180deg,#000 70%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent 100%)}
-.pill{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(56,225,255,.28);background:rgba(56,225,255,.07);padding:8px 14px;border-radius:99px;margin-bottom:26px}
-.pill i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 0 rgba(56,225,255,.7);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(56,225,255,0)}100%{box-shadow:0 0 0 0 rgba(56,225,255,0)}}
-h1{font-size:clamp(42px,7.4vw,96px);line-height:1.02;letter-spacing:-.045em;font-weight:800;margin:0 0 24px;max-width:15ch}
-h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,1.7vw,21px);color:var(--mute);max-width:56ch;margin:0 0 34px}
+.hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(50px,7vw,90px)}
+.hero .g{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{margin:0 0 22px}.hero .lead{max-width:34em;margin-bottom:30px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:clamp(44px,6vw,80px);backdrop-filter:blur(10px)}
-.stat{background:rgba(9,14,30,.8);padding:22px 24px}
-.stat b{display:block;font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{font-size:13.5px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.chips span{font-weight:700;font-size:13.5px;border:2px solid var(--navy);border-radius:99px;padding:5px 14px;background:var(--white)}
+.chips span:nth-child(2){background:var(--p-gold)}.chips span:nth-child(3){background:var(--p-blue)}.chips span:nth-child(4){background:var(--mint)}
+/* carrousel */
+.car{position:relative}
+.car .track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 8px 26px;margin:-10px -8px 0;-webkit-overflow-scrolling:touch}
+.car .track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;padding:24px 24px 22px;min-height:360px;border-radius:26px;transform:rotate(var(--r,0deg))}
+.slide:nth-child(odd){--r:-1.2deg}.slide:nth-child(even){--r:1deg}
+.slide .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slide .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--white);border:var(--ol);font-weight:800;font-size:17px}
+.slide h3{font-size:clamp(26px,3vw,34px);margin-top:4px}
+.slide p{margin:0;font-weight:500;font-size:15.5px;line-height:1.55}
+.slide .px{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;border-top:2px dashed var(--navy);font-weight:700}
+.slide .px i{font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--cream);font-size:18px}
+.ctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.ctl button{width:46px;height:46px;border-radius:50%;border:var(--ol);background:var(--white);color:var(--navy);font-size:20px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--navy);transition:.15s}
+.ctl button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--navy)}
+.pts{display:flex;gap:8px}.pts b{width:11px;height:11px;border-radius:50%;border:2px solid var(--navy);background:var(--white);cursor:pointer;transition:.2s}.pts b.on{background:var(--navy);transform:scale(1.25)}
 /* sections */
-section{padding:clamp(56px,8vw,110px) 0}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 14px}
-h2{font-size:clamp(30px,4.4vw,56px);line-height:1.06;letter-spacing:-.04em;font-weight:800;margin:0 0 14px}
-.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:38px;flex-wrap:wrap}
-.sh p{color:var(--mute);margin:0;max-width:44ch}
-/* bento */
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
-.card{position:relative;display:flex;flex-direction:column;gap:14px;padding:28px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .3s,border-color .3s,background .3s;isolation:isolate;grid-column:span 2;min-height:280px}
-.card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(77,125,255,.28),transparent 60%)}
-.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26);background:var(--card-h)}
-.card:hover::before{opacity:1}
-.card.big{grid-column:span 4;min-height:340px;background:linear-gradient(135deg,rgba(77,125,255,.2),rgba(138,107,255,.1) 60%,rgba(255,255,255,.03));border-color:rgba(77,125,255,.4)}
-.card.big h3{font-size:clamp(32px,4vw,52px)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.num{font-family:var(--mono);font-size:13px;color:var(--mute)}
-.badge{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.badge.free{color:#5dffb4;border-color:rgba(93,255,180,.32);background:rgba(93,255,180,.07)}
-.badge.paid{color:#ffd166;border-color:rgba(255,209,102,.32);background:rgba(255,209,102,.07)}
-.card h3{font-size:26px;letter-spacing:-.03em;line-height:1.1;margin:6px 0 0;font-weight:750}
-.card p{color:var(--mute);margin:0;font-size:15.5px}
-.tags{font-size:13px;color:var(--mute)}
-.go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-weight:650;font-size:15px;padding-top:14px;border-top:1px solid var(--line)}
-.go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--card-h);transition:.25s}
-.card:hover .go i{background:var(--grad);color:#04091a;transform:rotate(-45deg)}
-.price{font-size:15px;font-weight:700;color:var(--ink)}
-/* archives */
-.arch{display:grid;grid-template-columns:140px 1fr auto;gap:30px;align-items:center;padding:30px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);transition:.3s}
-.arch:hover{background:var(--card-h);border-color:rgba(255,255,255,.26)}
-.arch .d{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--mute)}.arch .d strong{display:block;font-family:var(--sans);font-size:38px;letter-spacing:-.03em;color:var(--ink)}
-.arch h3{margin:6px 0;font-size:26px;letter-spacing:-.03em}.arch p{margin:0;color:var(--mute)}
-/* à propos */
-.about{display:grid;grid-template-columns:1fr 1.4fr;gap:50px}
-.about p.t{font-size:clamp(18px,2vw,24px);line-height:1.5;color:var(--mute);margin:0}
-.about p.t b{color:var(--ink);font-weight:600}
-/* contact */
-.cbox{display:grid;grid-template-columns:1fr 1.1fr;gap:50px;padding:clamp(28px,4vw,56px);border-radius:28px;background:linear-gradient(145deg,rgba(77,125,255,.16),rgba(255,255,255,.03));border:1px solid var(--line)}
-.cbox p.l{color:var(--mute);margin:0 0 14px}.cbox p.l a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
-.cform{display:grid;gap:14px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label{display:grid;gap:7px;font-size:13px;color:var(--mute);font-weight:600}
-input[type=text],input[type=email],textarea{font:inherit;font-size:16px;color:var(--ink);background:rgba(7,11,24,.7);border:1px solid var(--line);border-radius:14px;padding:14px 16px;outline:0;transition:border-color .2s,box-shadow .2s;width:100%}
-input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(77,125,255,.2)}
-textarea{min-height:130px;resize:vertical}
-label.ok{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.5;font-weight:400}
-label.ok input{width:20px;height:20px;margin:0;accent-color:var(--blue);flex:none}
-label.ok a{color:var(--cyan);text-decoration:underline}
-.cform button[type=submit]{justify-self:start;font:inherit;font-weight:700;font-size:15.5px;color:#04091a;background:var(--grad);border:0;border-radius:99px;padding:15px 28px;cursor:pointer;box-shadow:0 10px 40px -8px rgba(77,125,255,.7);transition:transform .2s}
-.cform button:hover{transform:translateY(-2px)}.cform button:disabled{opacity:.6}
-.msg{font-size:14px;min-height:1.3em}.msg.err{color:#ff8a8a}.msg.good{color:#5dffb4}
-/* footer */
-footer{border-top:1px solid var(--line);padding:34px 0 calc(34px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
-footer .in{display:flex;flex-wrap:wrap;gap:16px 34px;justify-content:space-between;align-items:center}
-footer a:hover{color:var(--ink)}
-footer .brand{font-size:18px;color:var(--ink)}
-/* dialog */
-dialog{border:1px solid var(--line);background:#0e1530;color:var(--ink);padding:36px;width:min(480px,calc(100% - 30px));border-radius:24px}
-dialog::backdrop{background:rgba(3,6,16,.7);backdrop-filter:blur(6px)}
-dialog h2{font-size:30px}dialog p{color:var(--mute)}
-dialog .close{position:absolute;right:16px;top:12px;background:none;border:0;color:var(--mute);font-size:28px;cursor:pointer}
-dialog .btn{margin-top:10px}
-/* reveal */
-.rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.pill i{animation:none}html{scroll-behavior:auto}}
-/* responsive */
-@media(max-width:1000px){.bento{grid-template-columns:repeat(2,1fr)}.card,.card.big{grid-column:span 1}.card.big{grid-column:span 2}.about,.cbox{grid-template-columns:1fr;gap:28px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){
- .wrap{width:calc(100% - 32px)}
- .top .in{height:auto;padding:12px 0;flex-wrap:wrap;gap:10px}
- nav{width:100%;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding-bottom:2px}nav::-webkit-scrollbar{display:none}
- nav a{white-space:nowrap;flex:none;border:1px solid var(--line);padding:8px 14px;font-size:14px}
- .account{flex:none;white-space:nowrap}
- .hero{min-height:0;padding-top:44px}
- h1{max-width:none}
- .cta .btn{width:100%;justify-content:center}
- .bento{grid-template-columns:1fr}.card,.card.big{grid-column:span 1;min-height:0}
- .arch{grid-template-columns:1fr;gap:12px;padding:24px}
- .row2{grid-template-columns:1fr}
- .cform button[type=submit]{width:100%}
- footer .in{flex-direction:column;align-items:flex-start}
-}
+section.blk{padding:clamp(48px,7vw,96px) 0;position:relative}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.sh p{margin:0;max-width:40ch;font-weight:500;color:var(--navy2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{display:flex;flex-direction:column;gap:12px;padding:26px;min-height:300px}
+.card:nth-child(3n+1){transform:rotate(-.5deg)}.card:nth-child(3n+3){transform:rotate(.5deg)}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h3{font-size:28px}.card p{margin:0;font-weight:500;font-size:15.5px}
+.card .go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-weight:700;padding-top:14px;border-top:2px dashed var(--navy)}
+.card .go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--cream)}
+.card .meta{font-weight:600;font-size:13px;color:var(--navy2)}
+.arch{display:grid;grid-template-columns:130px 1fr auto;gap:28px;align-items:center;padding:28px}
+.arch .d{font-weight:700;font-size:13px;letter-spacing:.08em}.arch .d strong{display:block;font-size:40px;letter-spacing:-.03em;line-height:1.1}
+.arch h3{font-size:26px;margin:8px 0 4px}.arch p{margin:0;font-weight:500}
+.about{display:grid;grid-template-columns:1fr 1.3fr;gap:44px;align-items:start}
+.about .t{font-size:clamp(18px,2vw,23px);font-weight:500;line-height:1.55;margin:0}.about .t b{font-weight:700}
+.cbox{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;padding:clamp(24px,4vw,48px);border-radius:30px}
+.cbox .lead{margin:0 0 12px}.cbox .lead a{text-decoration:underline;font-weight:700}
+.cform{display:grid;gap:14px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:grid;gap:6px;font-size:13.5px;font-weight:700}
+input[type=text],input[type=email],textarea{font:inherit;font-weight:500;font-size:16px;color:var(--navy);background:var(--white);border:var(--ol);border-radius:14px;padding:13px 15px;outline:0;width:100%;transition:box-shadow .15s}
+input:focus,textarea:focus{box-shadow:4px 4px 0 var(--navy)}textarea{min-height:120px;resize:vertical}
+label.ok{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.5;font-weight:500}
+label.ok input{width:20px;height:20px;margin:0;accent-color:var(--navy);flex:none}label.ok a{text-decoration:underline}
+.cform button[type=submit]{justify-self:start;font:inherit;font-weight:700;font-size:16px;background:var(--gold);color:var(--navy);border:var(--ol);border-radius:99px;padding:14px 28px;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.cform button:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--navy)}.cform button:disabled{opacity:.6}
+.msg{font-size:14px;font-weight:600;min-height:1.3em}.msg.err{color:#b3261e}.msg.good{color:#1d7a54}
+dialog{border:var(--ol);background:var(--cream);color:var(--navy);padding:34px;width:min(460px,calc(100% - 30px));border-radius:26px;box-shadow:8px 8px 0 var(--navy)}
+dialog::backdrop{background:rgba(42,37,96,.55)}
+dialog h2{font-size:28px;margin:14px 0 8px}dialog p{font-weight:500;margin:0 0 14px}
+dialog .close{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--navy);font-size:30px;cursor:pointer}
+@media(max-width:980px){.hero .g{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.about,.cbox{grid-template-columns:1fr;gap:26px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.slide{flex-basis:84%;min-height:330px}.cta .btn{width:100%;justify-content:center}.arch{grid-template-columns:1fr;gap:12px}.row2{grid-template-columns:1fr}.cform button[type=submit]{width:100%}.card{transform:none!important}}
 </style>
 </head>
 <body>
-<div class="glow" aria-hidden="true"></div>
 <a class="skip" href="#contenu">Aller au contenu</a>
 <header class="top"><div class="wrap in">
- <a class="brand" href="./" aria-label="CartoKob, accueil"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjN2ZiMmZmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="30" height="30">CartoKob</a>
+ <a class="brand" href="./" aria-label="CartoKob, accueil"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="28" height="28"></span>CartoKob</a>
  <nav aria-label="Navigation principale">
   <a href="#produits">Produits</a><a href="etude/" target="_blank" rel="noopener">Analyse LiDAR</a><a href="lidarexpress/" target="_blank" rel="noopener">LiDAR Express</a><a href="etude-parcellaire/" target="_blank" rel="noopener">Étude parcellaire</a><a href="#apropos">L'approche</a><a href="#contact">Contact</a>
   <button class="account" data-account>Espace client</button>
@@ -142,92 +79,71 @@ dialog .btn{margin-top:10px}
 </div></header>
 
 <main id="contenu">
-<section class="hero wrap">
- <canvas id="pc" aria-hidden="true"></canvas>
- <div>
-  <span class="pill"><i></i>Cartographie · LiDAR HD · Données ouvertes</span>
-  <h1>Le territoire, sous un <em>autre regard.</em></h1>
-  <p class="lead">Des cartes pour lire les lieux, comprendre les liens et ouvrir de nouvelles perspectives. Outils interactifs, nuages de points 3D et études sur mesure.</p>
-  <div class="cta">
-   <a class="btn primary" href="#produits">Découvrir les outils <span aria-hidden="true">↓</span></a>
-   <a class="btn" href="etude-parcellaire/" target="_blank" rel="noopener">Étude parcellaire · 99 € <span aria-hidden="true">→</span></a>
+<section class="hero">
+ <div class="deco" aria-hidden="true">
+  <span class="dot" style="width:26px;height:26px;background:var(--mint);left:6%;top:14%"></span>
+  <span class="dot" style="width:38px;height:38px;background:var(--p-blue);right:44%;top:8%;animation-delay:-2s"></span>
+  <span class="dot" style="width:18px;height:18px;background:var(--p-gold);left:48%;bottom:10%;animation-delay:-4s"></span>
+  <span class="dot" style="width:30px;height:30px;background:var(--p-blue);right:4%;bottom:6%;animation-delay:-1s"></span>
+  <span class="star" style="left:3%;bottom:22%"><svg viewBox="0 0 48 48"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#edb24a" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+  <span class="star" style="right:3%;top:10%;animation-delay:-1.5s;width:40px;height:40px"><svg viewBox="0 0 48 48"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#e58a9b" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+  <span class="star" style="left:46%;top:4%;animation-delay:-3s;width:26px;height:26px"><svg viewBox="0 0 48 48"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#54a4af" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
+ </div>
+ <div class="wrap g">
+  <div>
+   <span class="eyebrow">Voir le territoire autrement</span>
+   <h1>Le territoire, sous un <span class="hl">autre regard.</span></h1>
+   <p class="lead">Des cartes pour lire les lieux, comprendre les liens et ouvrir de nouvelles perspectives. Outils interactifs, nuages de points 3D et études sur mesure.</p>
+   <div class="cta">
+    <a class="btn gold" href="#produits">Découvrir les outils <span aria-hidden="true">↓</span></a>
+    <a class="btn" href="lidarexpress/" target="_blank" rel="noopener">Scanner une zone · 3 € <span aria-hidden="true">→</span></a>
+   </div>
+   <div class="chips"><span>34 748 communes</span><span>18+ sources officielles</span><span>LiDAR HD</span><span>CartoParcelle gratuit</span></div>
+  </div>
+  <div class="car" id="car" aria-roledescription="carrousel" aria-label="Les produits CartoKob">
+   <div class="track" id="track">
+    <a class="slide sticker c-gold" href="https://cartokob.github.io/cartokob-diagnostic/" target="_blank" rel="noopener"><div class="row"><span class="n">01</span><span class="tag">Accès libre</span></div><h3>CartoParcelle</h3><p>Portrait de commune, diagnostic parcellaire, mutations DVF, urbanisme et risques, à la parcelle près.</p><div class="px"><span>Gratuit</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-pink" href="lidarexpress/" target="_blank" rel="noopener"><div class="row"><span class="n">02</span><span class="tag">3 € · 3 scans</span></div><h3>LiDAR Express</h3><p>Un point sur la carte, le nuage 3D de la zone en quelques minutes. Depuis ton téléphone.</p><div class="px"><span>Dès 1 € le scan</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-blue" href="etude/" target="_blank" rel="noopener"><div class="row"><span class="n">03</span><span class="tag">Sur commande</span></div><h3>Analyse LiDAR</h3><p>Tracez votre zone : nuage de points 3D interactif ou étude cartographique complète en PDF.</p><div class="px"><span>Dès 5 €</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-teal" href="etude-parcellaire/" target="_blank" rel="noopener"><div class="row"><span class="n">04</span><span class="tag">99 €</span></div><h3>Étude parcellaire</h3><p>Un dossier de 17 pages sur un terrain : règlement, risques, relief et marché. Livré sous 3 jours ouvrés.</p><div class="px"><span>Voir un exemple</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-lilac" href="https://cartokob.github.io/transports-idf/" target="_blank" rel="noopener"><div class="row"><span class="n">05</span><span class="tag">Accès libre</span></div><h3>Île-de-France en mouvement</h3><p>Bus, tram, métro, RER et trains au fil d'une journée type. Accélérez le temps, isolez une ligne.</p><div class="px"><span>Explorer</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-cream" href="https://ddt95.github.io/na-ratere-polynesie/" target="_blank" rel="noopener"><div class="row"><span class="n">06</span><span class="tag">Accès libre</span></div><h3>Nā Rātere</h3><p>Les liaisons de transport entre les îles de Polynésie française : bus, ferries, avions.</p><div class="px"><span>Explorer</span><i aria-hidden="true">→</i></div></a>
+   </div>
+   <div class="ctl"><button type="button" id="prev" aria-label="Précédent">←</button><div class="pts" id="pts" aria-hidden="true"></div><button type="button" id="next" aria-label="Suivant">→</button></div>
   </div>
  </div>
 </section>
-<div class="wrap"><div class="stats rv">
- <div class="stat"><b>34 748</b><span>communes couvertes</span></div>
- <div class="stat"><b>18+</b><span>sources officielles</span></div>
- <div class="stat"><b>LiDAR HD</b><span>relief et 3D, IGN</span></div>
- <div class="stat"><b>0 €</b><span>CartoParcelle, sans inscription</span></div>
-</div></div>
 
-<section id="produits" class="wrap">
- <div class="sh rv"><div><p class="eyebrow">La collection</p><h2>Des invitations à explorer.</h2></div><p>Choisissez votre point de départ.</p></div>
- <div class="bento">
-  <a class="card big rv" href="https://cartokob.github.io/cartokob-diagnostic/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">01 · Produit phare</span><span class="badge free">Accès libre</span></div>
-   <h3>CartoParcelle</h3>
-   <p>Portrait de commune, diagnostic parcellaire, mutations DVF, Fichier Foncier, urbanisme et risques — à la parcelle près.</p>
-   <div class="tags">Territoire · Foncier · Analyse · 34 748 communes</div>
-   <div class="go">Accéder à l'outil <i aria-hidden="true">→</i></div>
-  </a>
-  <a class="card rv" href="etude/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">02</span><span class="badge paid">Sur commande</span></div>
-   <h3>Analyse LiDAR</h3>
-   <p>Tracez votre zone : recevez le nuage de points 3D interactif, ou l'étude cartographique complète en PDF.</p>
-   <div class="tags">LiDAR HD · Nuage 3D · Étude</div>
-   <div class="go"><span>Commander</span><i aria-hidden="true">→</i></div>
-  </a>
-  <a class="card rv" href="lidarexpress/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">03</span><span class="badge paid">3 € · 3 scans</span></div>
-   <h3>LiDAR Express</h3>
-   <p>Un point sur la carte, le nuage 3D de la zone (220 × 220 m) en quelques minutes. Apple Pay, Google Pay, carte.</p>
-   <div class="tags">LiDAR HD · Nuage 3D · Mobile</div>
-   <div class="go"><span>Scanner</span><i aria-hidden="true">→</i></div>
-  </a>
-  <a class="card rv" href="etude-parcellaire/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">04</span><span class="badge paid">99 € · 3 jours ouvrés</span></div>
-   <h3>Étude parcellaire</h3>
-   <p>Une adresse ou une parcelle : un dossier de 17 pages sur le terrain, son règlement, ses risques, son relief et son marché.</p>
-   <div class="tags">Cadastre · PLU · Risques · LiDAR</div>
-   <div class="go"><span>Voir un exemple</span><i aria-hidden="true">→</i></div>
-  </a>
-  <a class="card rv" href="https://ddt95.github.io/na-ratere-polynesie/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">05 · Mobilités</span><span class="badge free">Accès libre</span></div>
-   <h3>Nā Rātere</h3>
-   <p>Explorez les liaisons de transport entre les îles de Polynésie française.</p>
-   <div class="tags">Bus · Ferries · Avions</div>
-   <div class="go"><span>Explorer la carte</span><i aria-hidden="true">→</i></div>
-  </a>
-  <a class="card rv" href="https://cartokob.github.io/transports-idf/" target="_blank" rel="noopener">
-   <div class="row"><span class="num">06 · Mobilités</span><span class="badge free">Accès libre</span></div>
-   <h3>Île-de-France en mouvement</h3>
-   <p>Bus, tramways, métros, RER et trains au fil d'une journée type. Accélérez le temps, isolez une ligne.</p>
-   <div class="tags">Bus · Tram · Métro · RER · Train</div>
-   <div class="go"><span>Explorer la carte</span><i aria-hidden="true">→</i></div>
-  </a>
+<section id="produits" class="blk wrap">
+ <div class="sh rv"><div><span class="eyebrow">La collection</span><h2>Des invitations à <span class="hl pk">explorer.</span></h2></div><p>Choisissez votre point de départ.</p></div>
+ <div class="grid">
+  <a class="card sticker c-gold rv" href="https://cartokob.github.io/cartokob-diagnostic/" target="_blank" rel="noopener"><div class="row"><span class="tag">01 · Produit phare</span><span class="tag">Accès libre</span></div><h3>CartoParcelle</h3><p>Portrait de commune, diagnostic parcellaire, mutations DVF, Fichier Foncier, urbanisme et risques.</p><div class="meta">Territoire · Foncier · Analyse</div><div class="go">Accéder à l'outil <i aria-hidden="true">→</i></div></a>
+  <a class="card sticker c-blue rv" href="etude/" target="_blank" rel="noopener"><div class="row"><span class="tag">02</span><span class="tag">Sur commande</span></div><h3>Analyse LiDAR</h3><p>Tracez votre zone : nuage de points 3D interactif, ou étude cartographique complète en PDF.</p><div class="meta">LiDAR HD · Nuage 3D · Étude</div><div class="go">Commander <i aria-hidden="true">→</i></div></a>
+  <a class="card sticker c-pink rv" href="lidarexpress/" target="_blank" rel="noopener"><div class="row"><span class="tag">03</span><span class="tag">3 € · 3 scans</span></div><h3>LiDAR Express</h3><p>Un point sur la carte, le nuage 3D de la zone (220 × 220 m) en quelques minutes.</p><div class="meta">LiDAR HD · Nuage 3D · Mobile</div><div class="go">Scanner <i aria-hidden="true">→</i></div></a>
+  <a class="card sticker c-teal rv" href="etude-parcellaire/" target="_blank" rel="noopener"><div class="row"><span class="tag">04</span><span class="tag">99 € · 3 jours</span></div><h3>Étude parcellaire</h3><p>Une adresse ou une parcelle : un dossier de 17 pages sur le terrain, ses règles, ses risques et son marché.</p><div class="meta">Cadastre · PLU · Risques · LiDAR</div><div class="go">Voir un exemple <i aria-hidden="true">→</i></div></a>
+  <a class="card sticker c-lilac rv" href="https://cartokob.github.io/transports-idf/" target="_blank" rel="noopener"><div class="row"><span class="tag">05 · Mobilités</span><span class="tag">Accès libre</span></div><h3>Île-de-France en mouvement</h3><p>Bus, tramways, métros, RER et trains au fil d'une journée type.</p><div class="meta">Bus · Tram · Métro · RER · Train</div><div class="go">Explorer la carte <i aria-hidden="true">→</i></div></a>
+  <a class="card sticker c-cream rv" href="https://ddt95.github.io/na-ratere-polynesie/" target="_blank" rel="noopener"><div class="row"><span class="tag">06 · Mobilités</span><span class="tag">Accès libre</span></div><h3>Nā Rātere</h3><p>Explorez les liaisons de transport entre les îles de Polynésie française.</p><div class="meta">Bus · Ferries · Avions</div><div class="go">Explorer la carte <i aria-hidden="true">→</i></div></a>
  </div>
 </section>
 
-<section id="archives" class="wrap" aria-labelledby="archives-title">
- <div class="sh rv"><div><p class="eyebrow">Les cartes au fil du temps</p><h2 id="archives-title">Archives</h2></div><p>Des événements passés, des cartes à retrouver.</p></div>
- <a class="arch rv" href="https://cartokob.pages.dev/" target="_blank" rel="noopener">
+<section id="archives" class="blk wrap" aria-labelledby="archives-title">
+ <div class="sh rv"><div><span class="eyebrow">Les cartes au fil du temps</span><h2 id="archives-title">Archives</h2></div><p>Des événements passés, des cartes à retrouver.</p></div>
+ <a class="arch sticker c-gold rv" href="https://cartokob.pages.dev/" target="_blank" rel="noopener">
   <span class="d">12 AOÛT<strong>2026</strong></span>
-  <div><span class="badge">Astronomie · Archive</span><h3>Où voir l'éclipse ?</h3><p>La carte de visibilité de l'éclipse du 12 août 2026 en France métropolitaine.</p></div>
+  <div><span class="tag">Astronomie · Archive</span><h3>Où voir l'éclipse ?</h3><p>La carte de visibilité de l'éclipse du 12 août 2026 en France métropolitaine.</p></div>
   <span class="btn">Consulter <span aria-hidden="true">↗</span></span>
  </a>
 </section>
 
-<section id="apropos" class="wrap about">
- <div class="rv"><p class="eyebrow">À propos</p><h2>Des cartes pour comprendre.</h2></div>
+<section id="apropos" class="blk wrap about">
+ <div class="rv"><span class="eyebrow">À propos</span><h2>Des cartes pour <span class="hl">comprendre.</span></h2></div>
  <p class="t rv"><b>CartoKob rassemble des projets cartographiques interactifs</b> pour rendre les données accessibles et explorer les territoires. De nouveaux outils et un espace dédié aux produits payants viendront compléter ce catalogue.</p>
 </section>
 
-<section id="contact" class="wrap">
- <div class="cbox rv">
-  <div><p class="eyebrow">Contact</p><h2>Une carte sur mesure ?</h2>
-   <p class="l">Une carte à produire, un territoire à analyser, un outil à adapter : décrivez votre besoin, je vous réponds avec une proposition.</p>
-   <p class="l">Pour un terrain précis, l'<a href="etude-parcellaire/" target="_blank" rel="noopener">étude parcellaire</a> se commande en ligne.</p></div>
+<section id="contact" class="blk wrap">
+ <div class="cbox sticker c-blue rv">
+  <div><span class="eyebrow">Contact</span><h2>Une carte sur mesure ?</h2><p class="lead" style="margin-top:14px">Une carte à produire, un territoire à analyser, un outil à adapter : décrivez votre besoin, je vous réponds avec une proposition.</p>
+   <p class="lead">Pour un terrain précis, l'<a href="etude-parcellaire/" target="_blank" rel="noopener">étude parcellaire</a> se commande en ligne.</p></div>
   <form class="cform" id="cform" novalidate>
    <div class="row2"><label>Nom (facultatif)<input type="text" name="nom" autocomplete="name"></label><label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label></div>
    <label>Votre demande<textarea name="message" required placeholder="Le territoire, le sujet, le format souhaité (carte papier, interactive, étude), le délai…"></textarea></label>
@@ -240,12 +156,12 @@ dialog .btn{margin-top:10px}
 </main>
 
 <footer><div class="wrap in">
- <a class="brand" href="./"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjN2ZiMmZmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="24" height="24">CartoKob</a>
- <span>Des cartes pour comprendre.</span>
+ <a class="brand" href="./"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="22" height="22"></span>CartoKob</a>
+ <span>Voir le territoire autrement · cartokob.com</span>
  <span><a href="cgv/">Conditions</a> · <a href="mentions-legales/">Mentions légales</a> · <a href="confidentialite/">Confidentialité</a></span>
 </div></footer>
 
-<dialog id="account-dialog" aria-labelledby="dialog-title"><button class="close" aria-label="Fermer">×</button><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjN2ZiMmZmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="44" height="44"><p class="eyebrow" style="margin-top:14px">Bientôt sur CartoKob</p><h2 id="dialog-title">Votre espace client se prépare.</h2><p>La connexion et les abonnements ne sont pas encore ouverts. En attendant, découvrez les cartes en accès libre.</p><button class="btn primary" id="browse">Explorer le catalogue ↗</button></dialog>
+<dialog id="account-dialog" aria-labelledby="dialog-title"><button class="close" aria-label="Fermer">×</button><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="28" height="28"></span><span class="eyebrow" style="display:block;width:max-content;margin-top:16px">Bientôt sur CartoKob</span><h2 id="dialog-title">Votre espace client se prépare.</h2><p>La connexion et les abonnements ne sont pas encore ouverts. En attendant, découvrez les cartes en accès libre.</p><button class="btn gold" id="browse">Explorer le catalogue ↗</button></dialog>
 
 <script>
 const dialog=document.querySelector('#account-dialog');
@@ -255,24 +171,17 @@ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoun
 document.querySelector('#browse').addEventListener('click',()=>{dialog.close();document.querySelector('#produits').scrollIntoView()});
 /* apparition */
 (function(){var els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('on'));return}
-var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.12});els.forEach(function(e,i){e.style.transitionDelay=(i%3)*70+'ms';io.observe(e)})})();
-/* halo qui suit la souris */
-document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')})});
-/* nuage de points LiDAR animé */
-(function(){var cv=document.getElementById('pc');if(!cv)return;var ctx=cv.getContext('2d'),W,H,dpr,t=0,run=true,pts=[];
-var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function size(){dpr=Math.min(devicePixelRatio||1,2);var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
- var cols=W<700?46:84,rows=W<700?28:46;pts=[];for(var j=0;j<rows;j++)for(var i=0;i<cols;i++)pts.push([i/(cols-1)-.5,j/(rows-1)]);}
-function h(x,z,t){return Math.sin(x*5.2+t*.6)*.07+Math.sin(z*7+x*3-t*.5)*.06+Math.sin((x+z)*11+t*.9)*.025+Math.max(0,.2-Math.hypot(x-.18,z-.55))*.9}
-function draw(){ctx.clearRect(0,0,W,H);var horizon=H*.22,depthH=H*.80,spread=W*1.35;
- for(var k=0;k<pts.length;k++){var p=pts[k],x=p[0],z=p[1],y=h(x,z,t),persp=.35+z*.9,sx=W*(W<700?.5:.6)+x*spread*persp,sy=horizon+Math.pow(z,1.15)*depthH-y*H*1.1*persp;
-  var a=.35+.65*z,m=Math.min(1,Math.max(0,(y+.05)/.3));var r=Math.round(56+m*190),g=Math.round(120+m*110),b=255;
-  ctx.fillStyle='rgba('+r+','+g+','+b+','+(a*(.65+.35*m)).toFixed(3)+')';var s=(1.1+z*2.4)*(W<700?.9:1.15);ctx.fillRect(sx,sy,s,s)}
- if(!still)t+=.012}
-function loop(){if(run){draw()}if(!still)requestAnimationFrame(loop)}
-size();draw();addEventListener('resize',function(){size();draw()});
-if('IntersectionObserver' in window)new IntersectionObserver(function(e){run=e[0].isIntersecting}).observe(cv);
-if(!still)loop()})();
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.1});els.forEach(function(e,i){e.style.transitionDelay=(i%3)*70+'ms';io.observe(e)})})();
+/* carrousel produits */
+(function(){var tr=document.getElementById('track'),sl=[].slice.call(tr.children),pts=document.getElementById('pts'),cur=0,timer=null,pause=false;
+sl.forEach(function(_,i){var b=document.createElement('b');b.onclick=function(){go(i)};pts.appendChild(b)});
+function go(i){cur=(i+sl.length)%sl.length;var s=sl[cur];tr.scrollTo({left:s.offsetLeft-(tr.clientWidth-s.clientWidth)/2,behavior:'smooth'});mark()}
+function mark(){[].forEach.call(pts.children,function(b,i){b.classList.toggle('on',i===cur)})}
+var raf;tr.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){var c=tr.scrollLeft+tr.clientWidth/2,best=0,bd=1e9;sl.forEach(function(s,i){var d=Math.abs(s.offsetLeft+s.clientWidth/2-c);if(d<bd){bd=d;best=i}});if(best!==cur){cur=best;mark()}})},{passive:true});
+document.getElementById('prev').onclick=function(){go(cur-1)};document.getElementById('next').onclick=function(){go(cur+1)};
+var car=document.getElementById('car');['pointerenter','touchstart','focusin'].forEach(function(e){car.addEventListener(e,function(){pause=true},{passive:true})});['pointerleave','focusout'].forEach(function(e){car.addEventListener(e,function(){pause=false})});
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)timer=setInterval(function(){if(!pause&&!document.hidden)go(cur+1)},4200);
+mark()})();
 /* formulaire */
 (function(){var f=document.getElementById('cform');if(!f)return;var m=document.getElementById('cmsg');
 f.addEventListener('submit',function(e){e.preventDefault();m.className='msg';m.textContent='';
