@@ -6,77 +6,95 @@
 <title>LiDAR Express · CartoKob</title>
 <meta name="description" content="Place le cadre sur ton quartier, scanne : reçois ta zone en 3D (LiDAR HD IGN) en quelques minutes.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<link rel="stylesheet" href="/ck.css">
 <style>
-:root{--bg:#F7F7F4;--ink:#14181F;--mute:#6B7280;--filet:#E4E4DE;--accent:#2F6F8F;--gold:#F2B33D;--ok:#2E8B57;--ko:#C0443A}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{height:100%;overflow:hidden}
+body{background:var(--cream)}
 #carte{position:fixed;inset:0}
-.leaflet-container{background:#E9ECEB;font-family:inherit}
-.leaflet-tile-pane{filter:saturate(.55) contrast(.95)}
-.leaflet-control-attribution{font-size:10px;opacity:.8}
+.leaflet-container{background:#efe6d2;font-family:var(--sans)}
+.leaflet-tile-pane{filter:sepia(.28) saturate(.8) contrast(.96) brightness(1.03)}
+.leaflet-control-attribution{font-size:10px;background:rgba(247,240,224,.85)!important;border-radius:8px 0 0 0}
 .leaflet-control-zoom{display:none}
-
-/* barre du haut */
-.haut{position:fixed;z-index:500;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto}
-.marque{display:flex;align-items:baseline;gap:8px;margin:0 6px 8px;text-shadow:0 1px 0 rgba(255,255,255,.8)}
-.marque b{font-size:1.15rem;letter-spacing:-.02em}.marque span{font-size:.72rem;color:var(--mute)}
-.recherche{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 4px 18px rgba(20,24,31,.16);padding:4px 4px 4px 16px;gap:6px}
-.recherche input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:10px 0;background:transparent;color:var(--ink)}
-.rond{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.rond:active{transform:scale(.94)}
-.rond svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sugg{background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(20,24,31,.18);margin-top:8px;overflow:hidden;display:none}
-.sugg button{display:block;width:100%;text-align:left;border:0;background:#fff;font:inherit;font-size:.9rem;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--filet);min-height:44px}
-.sugg button:last-child{border:0}.sugg button:hover{background:var(--bg)}
-
-/* carte du bas */
-.bas{position:fixed;z-index:500;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(20,24,31,.22);padding:16px}
-.infos{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.infos .t{font-weight:700;font-size:1rem;letter-spacing:-.01em}.infos .s{font-size:.78rem;color:var(--mute);margin-top:2px}
-.prix{white-space:nowrap;flex:none;font-size:1.7rem;font-weight:800;letter-spacing:-.03em}
-.gros{width:100%;min-height:56px;border:0;border-radius:18px;background:var(--gold);color:var(--ink);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
-.gros:disabled{background:#E7E7E1;color:#9AA0A6;cursor:not-allowed}
-.gros:not(:disabled):active{transform:scale(.985)}
-.note{font-size:.7rem;color:var(--mute);text-align:center;margin-top:10px;line-height:1.4}
-.note a{color:inherit}
-
-/* feuille de paiement */
-.voile{position:fixed;inset:0;z-index:700;background:rgba(20,24,31,.45);display:none;align-items:flex-end;justify-content:center}
-.feuille{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 18px max(18px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
-.feuille h2{margin:0 0 4px;font-size:1.25rem;letter-spacing:-.02em}
-.feuille .sub{color:var(--mute);font-size:.85rem;margin:0 0 14px}
-.feuille input[type=email]{width:100%;font:inherit;font-size:16px;padding:14px;border:1.5px solid var(--filet);border-radius:14px;outline:0;background:#fff}
-.feuille input[type=email]:focus{border-color:var(--accent)}
-.coche{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;line-height:1.4;margin:12px 0 0}
-.coche a{color:var(--accent)}
-.coche input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
-.etat{font-size:.85rem;min-height:1.2em;margin:10px 0 0;color:var(--ko)}
-.lien{display:block;text-align:center;margin-top:10px;font-size:.85rem;color:var(--mute);background:none;border:0;font-family:inherit;cursor:pointer;width:100%;min-height:44px}
-.hp{position:absolute;left:-9999px}
-.moyens{font-size:.72rem;color:var(--mute);text-align:center;margin-top:10px}
-
-/* suivi après paiement */
-#suivi{position:fixed;inset:0;z-index:800;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
-#suivi .c{max-width:420px}
-#suivi h1{font-size:1.7rem;letter-spacing:-.03em;margin:0 0 8px}
-#suivi p{color:var(--mute);margin:0 0 20px;line-height:1.5}
-.barre{height:10px;border-radius:99px;background:var(--filet);overflow:hidden;margin:0 0 18px}
-.barre i{display:block;height:100%;width:8%;background:var(--accent);border-radius:99px;transition:width 1s linear}
+/* haut */
+.haut{position:fixed;z-index:500;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;max-width:540px;margin:0 auto}
+.marque{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.marque .badge-logo{width:44px;height:44px}
+.marque .ti{display:flex;flex-direction:column;line-height:1.05;background:var(--white);border:var(--ol);border-radius:16px;padding:7px 14px;box-shadow:3px 3px 0 var(--navy);transform:rotate(-1deg)}
+.marque b{font-weight:800;font-size:1.05rem;letter-spacing:-.02em}.marque small{font-size:.68rem;font-weight:600;color:var(--navy2)}
+#puce{margin-left:auto;background:var(--gold);border:var(--ol);border-radius:99px;padding:5px 13px;font-weight:800;font-size:.85rem;box-shadow:3px 3px 0 var(--navy);display:none}
+.recherche{display:flex;align-items:center;background:var(--white);border:var(--ol);border-radius:99px;box-shadow:var(--sh);padding:4px 5px 4px 18px;gap:6px}
+.recherche input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-weight:600;font-size:16px;padding:10px 0;background:transparent;color:var(--navy)}
+.recherche input::placeholder{color:#8d89b3;font-weight:500}
+.rond{flex:none;width:44px;height:44px;border-radius:50%;border:var(--ol);background:var(--p-gold);color:var(--navy);cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.rond:nth-of-type(2){background:var(--p-blue)}
+.rond:active{transform:scale(.92)}
+.rond svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sugg{background:var(--white);border:var(--ol);border-radius:18px;box-shadow:var(--sh);margin-top:10px;overflow:hidden;display:none}
+.sugg button{display:block;width:100%;text-align:left;border:0;background:var(--white);font:inherit;font-weight:600;font-size:.92rem;padding:12px 16px;cursor:pointer;border-bottom:2px dashed #d9d2ee;min-height:46px;color:var(--navy)}
+.sugg button:last-child{border:0}.sugg button:hover{background:var(--p-gold)}
+/* bas */
+.bas{position:fixed;z-index:500;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:540px;margin:0 auto;background:var(--white);border:var(--ol);border-radius:26px;box-shadow:var(--sh);padding:18px 18px 14px}
+.bas .st{position:absolute;pointer-events:none}
+.infos{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.infos .t{font-weight:800;font-size:1.12rem;letter-spacing:-.02em;line-height:1.15}
+.infos .s{font-size:.8rem;font-weight:500;color:var(--navy2);margin-top:4px;line-height:1.35}
+.prix{flex:none;display:grid;place-items:center;min-width:64px;height:64px;padding:0 8px;border-radius:50%;background:var(--gold);border:var(--ol);font-weight:800;font-size:1.25rem;letter-spacing:-.03em;transform:rotate(7deg);box-shadow:3px 3px 0 var(--navy);white-space:nowrap}
+.gros{width:100%;min-height:58px;border:var(--ol);border-radius:99px;background:var(--gold);color:var(--navy);font:inherit;font-weight:800;font-size:1.06rem;cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.gros:disabled{background:#e9e3d3;color:#9b97b8;cursor:not-allowed;box-shadow:3px 3px 0 #b7b2cf;border-color:#9b97b8}
+.gros:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--navy)}
+.gros:not(:disabled):active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--navy)}
+.note{font-size:.72rem;font-weight:500;color:var(--navy2);text-align:center;margin-top:11px;line-height:1.4}
+.note a{color:inherit;text-decoration:underline}
+.abo{display:block;width:100%;margin-top:10px;font:inherit;font-weight:700;font-size:.86rem;color:var(--navy);background:var(--pink2);border:var(--ol);border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--navy)}
+/* feuille */
+.voile{position:fixed;inset:0;z-index:700;background:rgba(42,37,96,.5);display:none;align-items:flex-end;justify-content:center}
+.feuille{background:var(--cream);width:100%;max-width:540px;border:var(--ol);border-bottom:0;border-radius:28px 28px 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto;box-shadow:0 -6px 0 var(--navy)}
+.feuille h2{margin:0 0 6px;font-size:1.45rem}
+.feuille .sub{color:var(--navy2);font-weight:500;font-size:.9rem;margin:0 0 14px}
+.feuille input[type=email]{width:100%;font:inherit;font-weight:600;font-size:16px;padding:14px 16px;border:var(--ol);border-radius:16px;outline:0;background:var(--white);color:var(--navy)}
+.feuille input[type=email]:focus{box-shadow:4px 4px 0 var(--navy)}
+.coche{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;font-weight:500;line-height:1.4;margin:12px 0 0}
+.coche a{text-decoration:underline;font-weight:700}
+.coche input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--navy)}
+.etat{font-size:.85rem;font-weight:700;min-height:1.2em;margin:10px 0 0;color:#b3261e}
+.lien{display:block;text-align:center;margin-top:8px;font-size:.88rem;font-weight:600;color:var(--navy2);background:none;border:0;font-family:inherit;cursor:pointer;width:100%;min-height:44px;text-decoration:underline}
+.moyens{font-size:.74rem;font-weight:600;color:var(--navy2);text-align:center;margin-top:10px}
+/* suivi */
+#suivi{position:fixed;inset:0;z-index:800;background:var(--cream);display:none;align-items:center;justify-content:center;padding:24px;text-align:center}
+#suivi .c{max-width:430px;position:relative}
+#suivi h1{font-size:2rem;margin:0 0 10px}
+#suivi p{color:var(--navy2);font-weight:500;margin:0 0 20px;line-height:1.55}
+.barre{height:18px;border-radius:99px;background:var(--white);border:var(--ol);overflow:hidden;margin:0 0 20px}
+.barre i{display:block;height:100%;width:8%;background:repeating-linear-gradient(45deg,var(--gold) 0 12px,var(--p-gold) 12px 24px);border-right:var(--ol);transition:width 1s linear}
 #suivi a.gros{display:grid;place-items:center;text-decoration:none}
-
+.hp{position:absolute;left:-9999px}
+/* accueil (1re visite) */
+#hello{position:fixed;inset:0;z-index:650;background:rgba(42,37,96,.55);display:none;align-items:center;justify-content:center;padding:18px}
+#hello .carte{position:relative;max-width:420px;width:100%;background:var(--cream);border:var(--ol);border-radius:30px;box-shadow:8px 8px 0 var(--navy);padding:26px 22px 22px;text-align:center;transform:rotate(-.6deg)}
+#hello .badge-logo{margin:0 auto 12px;width:56px;height:56px;border-radius:17px}#hello .badge-logo img{width:38px;height:38px}
+#hello h1{font-size:1.7rem;margin:0 0 6px}
+#hello p{font-weight:500;color:var(--navy2);margin:0 0 14px;font-size:.95rem}
+#hello ol{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:9px;text-align:left}
+#hello li{display:flex;gap:12px;align-items:center;background:var(--white);border:var(--ol);border-radius:16px;padding:10px 12px;font-weight:600;font-size:.92rem}
+#hello li b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);border:2px solid var(--navy);font-weight:800}
+#hello li:nth-child(2) b{background:var(--pink2)}#hello li:nth-child(3) b{background:var(--p-blue)}
+#hello .st{position:absolute}
 /* cookies */
-#cookies{position:fixed;z-index:900;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-size:.78rem;line-height:1.45;display:none;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#cookies{position:fixed;z-index:900;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:540px;margin:0 auto;background:var(--navy);color:var(--cream);border:var(--ol);border-radius:20px;padding:14px 16px;font-size:.78rem;font-weight:500;line-height:1.45;display:none;box-shadow:var(--sh)}
 #cookies .b{display:flex;gap:8px;margin-top:10px}
-#cookies button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#cookies button.o{background:#fff;color:var(--ink);border-color:#fff}
-#cookies a{color:#fff}
+#cookies button{flex:1;min-height:44px;border-radius:99px;border:2px solid var(--cream);background:transparent;color:var(--cream);font:inherit;font-weight:700;cursor:pointer}
+#cookies button.o{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+#cookies a{color:var(--cream)}
+@media(min-width:900px){.haut{left:24px;right:auto;margin:0;width:460px}.bas{left:24px;right:auto;margin:0;width:460px;bottom:24px}}
 </style>
+
 </head>
 <body>
 <div id="carte"></div>
 
 <div class="haut">
-  <div class="marque"><b>LiDAR Express</b><span>by CartoKob</span><span id="puce" style="margin-left:auto;background:#fff;border-radius:99px;padding:3px 10px;font-weight:700;color:#14181F;display:none"></span></div>
+  <div class="marque"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="28" height="28"></span><div class="ti"><b>LiDAR Express</b><small>by CartoKob · scanne ton quartier en 3D</small></div><span id="puce"></span></div>
   <div class="recherche">
     <input id="adresse" type="search" placeholder="Adresse ou ville" autocomplete="off" enterkeyhint="search" aria-label="Adresse">
     <button class="rond" id="btnLoc" type="button" aria-label="Me localiser" title="Me localiser"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -85,10 +103,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   <div class="sugg" id="sugg"></div>
 </div>
 
-<div class="bas" id="bas">
+<div class="bas" id="bas"><span class="st" style="right:-8px;top:-18px"><svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#e58a9b" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span class="st" style="left:18px;top:-20px"><svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#edb24a" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span>
   <div class="infos">
     <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
-    <div class="prix" id="prix">3 × 9 €</div>
+    <div class="prix" id="prix">3 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
   <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
@@ -96,7 +114,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 
 <div class="voile" id="voile">
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fTitre">
-    <h2 id="fTitre">3 scans pour 9 €</h2>
+    <h2 id="fTitre">3 scans pour 3 €</h2>
     <p class="sub" id="fSub">Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.</p>
     <form id="form" novalidate>
       <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="ton@email.fr" aria-label="Ton e-mail" required>
@@ -104,7 +122,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
       <label class="coche"><input type="checkbox" id="cgv"><span>J'accepte les <a href="/cgv/" target="_blank" rel="noopener">conditions de vente</a>.</span></label>
       <label class="coche"><input type="checkbox" id="retract"><span>Je veux utiliser mes scans tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.</span></label>
       <div class="etat" id="etat" role="alert"></div>
-      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 9 € · 3 scans</button>
+      <button class="gros" id="btnPayer" type="submit" disabled style="margin-top:12px">Payer 3 € · 3 scans</button>
       <div class="moyens">Apple Pay · Google Pay · carte bancaire</div>
       <button class="lien" id="btnFermer" type="button">Retour à la carte</button>
     </form>
@@ -121,6 +139,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
   </div>
 </div>
 
+<div id="hello" role="dialog" aria-label="Bienvenue"><div class="carte"><span class="st" style="left:-10px;top:-14px"><svg viewBox="0 0 48 48" width="36" height="36"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#54a4af" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span class="st" style="right:-8px;top:-20px"><svg viewBox="0 0 48 48" width="30" height="30"><path d="M24 3l5.6 13.4 14.4 1.2-11 9.4 3.4 14.1L24 33.4 11.6 41.1 15 27 4 17.6l14.4-1.2z" fill="#e58a9b" stroke="#2a2560" stroke-width="2.6" stroke-linejoin="round"/></svg></span><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="38" height="38"></span><h1>Ton quartier en 3D, en 3 clics</h1><p>Un nuage de points LiDAR de ta zone, direct sur ton téléphone.</p><ol><li><b>1</b>Cherche une adresse ou une ville</li><li><b>2</b>Place le cadre sur ta zone</li><li><b>3</b>Reçois ton nuage 3D en quelques minutes</li></ol><button class="gros" id="helloOk" type="button">C'est parti !</button></div></div>
 <div id="cookies" role="dialog" aria-label="Cookies">
   Ici, seulement des cookies utiles (paiement sécurisé, mémoire de ce choix). Pas de pub, pas de pistage. <a href="/cgv/#9" target="_blank" rel="noopener">En savoir plus</a>
   <div class="b"><button id="cNon" type="button">Refuser</button><button class="o" id="cOui" type="button">OK</button></div>
@@ -131,7 +150,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family
 const CONFIG = {
   apiBase: 'https://cartokob-etude.cartokob.workers.dev/api',
   cote: 220,            // mètres : carré fixe (0,048 km², premier palier de prix du Nuage 3D)
-  prix: 9,              // affichage ; le prix réellement débité est calculé par le serveur
+  prix: 3,              // affichage ; le prix réellement débité est calculé par le serveur
   zoomMin: 15,
   france: {s:41.0, n:51.5, w:-5.6, e:9.9}
 };
@@ -142,7 +161,7 @@ const plan = L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'), 
 const ortho = L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'), {maxZoom:19, attribution:'© IGN'});
 const map = L.map('carte', {center:[46.6, 2.4], zoom:6, minZoom:5, maxZoom:19, layers:[plan], zoomControl:false});
 let photo = false;
-const cadre = L.rectangle([[0,0],[0,0]], {color:'#14181F', weight:3, fillColor:'#F2B33D', fillOpacity:.18, interactive:false}).addTo(map);
+const cadre = L.rectangle([[0,0],[0,0]], {color:'#2a2560', weight:4, dashArray:'10 7', fillColor:'#edb24a', fillOpacity:.28, interactive:false}).addTo(map);
 let bbox = null, nomZone = '';
 
 function boite(c){
@@ -154,7 +173,7 @@ function maj(){
   const c = map.getCenter(); bbox = boite(c);
   cadre.setBounds([[bbox.s,bbox.w],[bbox.n,bbox.e]]);
   const zoomOk = map.getZoom() >= CONFIG.zoomMin, fr = dansFrance(bbox);
-  cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .18 : .05});
+  cadre.setStyle({opacity: zoomOk ? 1 : .35, fillOpacity: zoomOk ? .28 : .06});
   $('btnScan').disabled = !(zoomOk && fr);
   $('titre').textContent = !fr ? 'Zone hors France métropolitaine' : (zoomOk ? 'Ta zone est prête' : 'Zoome pour placer le cadre');
 }
@@ -220,11 +239,11 @@ function majBouton(){
   if (carnet && credits != null){
     puce.style.display = 'inline-block'; puce.textContent = credits + (credits > 1 ? ' scans' : ' scan');
     $('prix').textContent = credits + ' ×';
-    $('btnScan').textContent = credits > 0 ? 'Scanner cette zone · 1 scan' : 'Reprendre un pack · 9 €';
+    $('btnScan').textContent = credits > 0 ? 'Scanner cette zone · 1 scan' : 'Reprendre un pack · 3 €';
     $('sous').textContent = credits > 0 ? 'Il te reste ' + credits + (credits > 1 ? ' scans' : ' scan') + ' · prêt en général sous 15 min' : 'Tu as utilisé tes 3 scans';
     $('note').textContent = 'En lançant le scan, tu demandes son exécution immédiate (pas de rétractation).';
   } else {
-    puce.style.display = 'none'; $('prix').textContent = '9 €';
+    puce.style.display = 'none'; $('prix').textContent = '3 €';
     $('btnScan').textContent = 'Scanner · 3 zones pour 3 €';
     $('sous').textContent = '3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
     $('note').textContent = 'Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe';
@@ -280,7 +299,7 @@ $('form').addEventListener('submit', async ev => {
     location.href = j.url;
   } catch(e){
     $('etat').textContent = 'Oups, ça n\'a pas marché : ' + e.message;
-    btn.textContent = 'Payer 9 € · 3 scans'; majPayer();
+    btn.textContent = 'Payer 3 € · 3 scans'; majPayer();
   }
 });
 
@@ -326,6 +345,8 @@ if (new URLSearchParams(location.search).get('paiement') === 'ok'){
   const fin = x => { try { localStorage.setItem('ck_cookies', x); } catch(e){} $('cookies').style.display = 'none'; };
   $('cOui').onclick = () => fin('ok'); $('cNon').onclick = () => fin('non');
 })();
+try{if(!localStorage.getItem('ck_hello')){$('hello').style.display='flex'}}catch(e){}
+$('helloOk').onclick=()=>{$('hello').style.display='none';try{localStorage.setItem('ck_hello','1')}catch(e){}};
 </script>
 </body>
 </html>
