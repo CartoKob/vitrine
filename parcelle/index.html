@@ -156,7 +156,7 @@ map.on('click',async ev=>{
   card('c-urba','Urbanisme','var(--p-blue)',sk);card('c-ris','Risques','var(--pink2)',sk);card('c-dvf','Ventes à proximité','var(--mint)',sk);
   const q=$('body');
   const act=document.createElement('div');act.className='act';const share=location.origin+location.pathname+'#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6);
-  act.innerHTML='<a href="https://www.google.com/maps/dir/?api=1&destination='+cen.lat+','+cen.lng+'" target="_blank" rel="noopener">Itinéraire</a><button type="button" id="sh">Partager</button><a class="or" href="/etude-parcellaire/" target="_blank" rel="noopener">Dossier complet de cette parcelle · 99 €</a>';
+  act.innerHTML='<a href="https://www.google.com/maps/dir/?api=1&destination='+cen.lat+','+cen.lng+'" target="_blank" rel="noopener">Itinéraire</a><button type="button" id="sh">Partager</button><a class="or" href="/etude-parcellaire/" target="_blank" rel="noopener">Dossier complet de cette parcelle · 190 €</a>';
   q.appendChild(act);
   $('sh').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Parcelle '+ref+' · '+p.nom_com,url:share});else{await navigator.clipboard.writeText(share);$('sh').textContent='Lien copié'}}catch(e){}};
   history.replaceState(null,'','#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6));
