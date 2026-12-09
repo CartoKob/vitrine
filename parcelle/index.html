@@ -60,7 +60,7 @@ body{font-size:14px;background:#efe6d2}
 .act .or{grid-column:1/-1;background:var(--gold)}
 .sk{color:#9b97b8}
 @media(min-width:900px){
- #sheet{left:12px;right:auto;top:68px;bottom:12px;height:auto;width:390px;max-width:none;margin:0;border:var(--ol);border-radius:20px;transform:translateX(-110%)}
+ #sheet{left:12px;right:auto;top:68px;bottom:auto;max-height:calc(100dvh - 80px);height:auto;width:390px;max-width:none;margin:0;border:var(--ol);border-radius:20px;transform:translateX(-110%)}
  #sheet.peek,#sheet.full{transform:none}
  .grab{display:none}
  .top{left:12px;right:auto;width:420px;top:12px}
@@ -152,7 +152,6 @@ map.on('click',async ev=>{
   const cen=b.getCenter();
   $('chips').innerHTML='<span>'+fmt(p.contenance)+' m²</span><span id="chAlt">altitude…</span><span>'+esc(p.nom_com)+'</span>';
   const idu=p.idu;
-  card('c-id','Identité','var(--gold)','<div class="vt"><div><span class="a">Référence</span><span class="b"></span><span class="c">'+esc(idu)+'</span></div><div><span class="a">Section</span><span class="b"></span><span class="c">'+esc((p.section||'').replace(/^0+/,''))+'</span></div><div><span class="a">Numéro</span><span class="b"></span><span class="c">'+esc(p.numero)+'</span></div><div><span class="a">Contenance cadastrale</span><span class="b"></span><span class="c">'+fmt(p.contenance)+' m²</span></div></div><p class="m">Source : Parcellaire Express IGN. La contenance est celle du cadastre.</p>');
   card('c-urba','Urbanisme','var(--p-blue)',sk);card('c-ris','Risques','var(--pink2)',sk);card('c-dvf','Ventes à proximité','var(--mint)',sk);
   const q=$('body');
   const act=document.createElement('div');act.className='act';const share=location.origin+location.pathname+'#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6);
