@@ -98,6 +98,7 @@ main .hero .intro{font-size:14px;max-width:440px}
 /* responsive mobile */
 @media(max-width:900px){.header{flex-wrap:wrap;gap:18px;min-height:0;padding-block:22px}.header nav{width:100%;flex-wrap:wrap;gap:10px 22px}}
 img,svg,video,iframe{max-width:100%}
+@media(max-width:700px){main .hero{grid-template-columns:minmax(0,1fr);gap:14px;padding-block:22px 16px}main .hero h1{font-size:clamp(32px,9.5vw,42px);white-space:normal;letter-spacing:-1px;line-height:1.08}main .hero .intro{justify-self:start;max-width:none;font-size:15px}}
 @media(max-width:560px){
  .header{gap:16px}
  .brand{font-size:34px;gap:9px}.brand img{width:30px;height:30px}
