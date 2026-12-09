@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Étude parcellaire · CartoKob</title>
+<title>Parcelle à la loupe · CartoKob</title>
 <meta name="description" content="Choisissez une adresse ou une parcelle : recevez sous 3 jours ouvrés un dossier de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché, historique). 90 € par parcelle.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/ck.css">
@@ -183,13 +183,14 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  .stp.s2,.stp.s3{transform:none}
 }
 @media(max-width:520px){.hero p{display:none}.facts span:nth-child(n+4){display:inline-block}}
+.loupe{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:8px;transform:rotate(-10deg);flex:none}
 </style>
 </head>
 <body>
 <header class="mini"><a class="brand" href="/" aria-label="CartoKob, accueil"><span class="badge-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjMTAyNjVmIj48cGF0aCBkPSJNMTI4LDI0QTEwNCwxMDQsMCwxLDAsMjMyLDEyOCwxMDQuMTEsMTA0LjExLDAsMCwwLDEyOCwyNFptODgsMTA0YTg3LjYyLDg3LjYyLDAsMCwxLTYuNCwzMi45NGwtNDQuNy0yNy40OWExNS45MiwxNS45MiwwLDAsMC02LjI0LTIuMjNsLTIyLjgyLTMuMDhhMTYuMTEsMTYuMTEsMCwwLDAtMTYsNy44NmgtOC43MmwtMy44LTcuODZhMTUuOTEsMTUuOTEsMCwwLDAtMTEtOC42N2wtOC0xLjczTDk2LjE0LDEwNGgxNi43MWExNi4wNiwxNi4wNiwwLDAsMCw3LjczLTJsMTIuMjUtNi43NmExNi42MiwxNi42MiwwLDAsMCwzLTIuMTRsMjYuOTEtMjQuMzRBMTUuOTMsMTUuOTMsMCwwLDAsMTY2LDQ5LjFsLS4zNi0uNjVBODguMTEsODguMTEsMCwwLDEsMjE2LDEyOFpNMTQzLjMxLDQxLjM0LDE1Miw1Ni45LDEyNS4wOSw4MS4yNCwxMTIuODUsODhIOTYuMTRhMTYsMTYsMCwwLDAtMTMuODgsOGwtOC43MywxNS4yM0w2My4zOCw4NC4xOSw3NC4zMiw1OC4zMmE4Ny44Nyw4Ny44NywwLDAsMSw2OS0xN1pNNDAsMTI4YTg3LjUzLDg3LjUzLDAsMCwxLDguNTQtMzcuOGwxMS4zNCwzMC4yN2ExNiwxNiwwLDAsMCwxMS42MiwxMGwyMS40Myw0LjYxTDk2Ljc0LDE0M2ExNi4wOSwxNi4wOSwwLDAsMCwxNC40LDloMS40OGwtNy4yMywxNi4yM2ExNiwxNiwwLDAsMCwyLjg2LDE3LjM3bC4xNC4xNEwxMjgsMjA1Ljk0bC0xLjk0LDEwQTg4LjExLDg4LjExLDAsMCwxLDQwLDEyOFptMTAyLjU4LDg2Ljc4LDEuMTMtNS44MWExNi4wOSwxNi4wOSwwLDAsMC00LTEzLjksMS44NSwxLjg1LDAsMCwxLS4xNC0uMTRMMTIwLDE3NC43NCwxMzMuNywxNDRsMjIuODIsMy4wOCw0NS43MiwyOC4xMkE4OC4xOCw4OC4xOCwwLDAsMSwxNDIuNTgsMjE0Ljc4WiIvPjwvc3ZnPg==" alt="" width="20" height="20"></span>CartoKob</a>
  <nav aria-label="Navigation"><a href="#exemples">Exemples</a><a href="#faq">Questions</a><a href="/parcelle/">CartoParcelle</a><a href="/">Accueil</a></nav></header>
 <div class="wrap2">
- <div class="hero"><div><h1>Étude <span class="hl">parcellaire</span></h1><p>Choisis une parcelle : dossier PDF de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché) sous 3 jours ouvrés.</p></div>
+ <div class="hero"><div><h1><svg class="loupe" viewBox="0 0 64 64" aria-hidden="true" ><circle cx="26" cy="26" r="19" fill="#d6e6f7"/><path d="M16 31 L21 16 L36 20 L33 35 Z" fill="#edb24a" stroke="#2a2560" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 22 A15 15 0 0 1 24 11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="26" r="19" fill="none" stroke="#2a2560" stroke-width="4.5"/><rect x="42" y="37" width="24" height="10" rx="5" transform="rotate(45 42 37)" fill="#edb24a" stroke="#2a2560" stroke-width="3.5"/></svg>Parcelle <span class="hl">à la loupe</span></h1><p>Choisis une parcelle : dossier PDF de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché) sous 3 jours ouvrés.</p></div>
   <div class="facts"><span>90 € la parcelle</span><span>100 € les 2</span><span>150 € les 5</span><span>PDF · 17 pages</span><span>3 jours ouvrés</span></div></div>
  <div id="commande" class="order">
   <div class="stp s1"><h2 class="st"><i>1</i>Où est ta parcelle ?</h2>
