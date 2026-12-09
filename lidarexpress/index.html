@@ -314,6 +314,8 @@ function majBouton(){
     $('note').textContent = 'Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe';
   }
 }
+const _mb = majBouton;
+majBouton = function(){ _mb(); const achat = carnet && credits != null && ((!estAbo && credits <= 0) || (estAbo && !aboActif)); if (achat) $('btnScan').disabled = false; };
 const majBase = maj;
 map.off('move', maj);
 function majTout(){ majBase(); majBouton(); }
