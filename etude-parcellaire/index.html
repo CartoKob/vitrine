@@ -98,6 +98,39 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
 @media(max-width:520px){.grid3{grid-template-columns:1fr}.hero p{display:none}}
 .sel .chip{display:inline-flex;align-items:center;gap:4px;margin:6px 6px 0 0;border:1.5px solid var(--navy);border-radius:99px;background:#fff;padding:2px 4px 2px 10px;font-size:12px;font-weight:700}.sel .chip button{border:0;background:none;font-size:15px;font-weight:800;color:var(--navy);cursor:pointer;width:22px;height:22px}.sel small{display:block;margin-top:4px}
 .mbar.hide{display:none!important}
+
+/* --- v2 épuré --- */
+.hero{display:block;padding:18px 0 12px}
+.hero h1{font-size:clamp(24px,5vw,32px);margin:0 0 4px}
+.hero p{font-size:14px}
+.facts{margin-top:10px;gap:6px}
+.facts span,.facts span:nth-child(n){background:#fff;border-width:1px;font-size:12px;font-weight:600;padding:3px 10px}
+.facts span:nth-child(-n+3){background:var(--p-gold);font-weight:700}
+.mapbox{border-width:1px;box-shadow:none;border-radius:18px}
+.tabs{display:inline-flex;gap:0;padding:2px;background:#fff;border:1px solid var(--navy);border-radius:99px;margin-bottom:8px;box-shadow:0 2px 8px rgba(42,37,96,.15)}
+.tabs button{border:0;height:26px;font-size:12px;background:transparent}
+.tabs button.on{background:var(--gold)}
+.fld input,.fld textarea{border-width:1px;box-shadow:0 2px 8px rgba(42,37,96,.15)}
+#vPar{border-width:1px;box-shadow:0 2px 8px rgba(42,37,96,.15)}
+.maptools button{border-width:1px;box-shadow:0 2px 8px rgba(42,37,96,.15)}
+#btnCad{display:none}
+.hint{border-width:1px;font-size:11.5px;padding:4px 10px}
+.panel{border-width:1px;box-shadow:none;border-radius:18px;padding:16px;gap:12px}
+.st{display:flex;align-items:center;gap:8px;font-size:15px;margin:0}
+.st i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font:700 12px/22px var(--sans);text-align:center;font-style:normal}
+.st small{margin-left:auto}
+.sel{border-width:1px}
+.panel form .row2{grid-template-columns:1fr;gap:10px}
+.panel form{display:grid;gap:10px}
+.panel form .fld input{border-width:1px}
+.panel form .fld textarea{border-width:1px}
+.tick{margin:0}
+.btn{border-width:1px;box-shadow:none}
+#btnEnvoyer{height:48px;font-size:15px}
+.how{font-size:11.5px}
+@media(max-width:900px){.mapbox{height:min(54dvh,480px);min-height:340px}.hero p{display:block}}
+@media(max-width:520px){.hero p{display:none}.facts span:nth-child(n+4){display:none}}
+.grid3 article,details,.viewer{border-width:1px}
 </style>
 </head>
 <body>
@@ -105,7 +138,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  <nav aria-label="Navigation"><a href="#exemples">Exemples</a><a href="#faq">Questions</a><a href="/parcelle/">CartoParcelle</a><a href="/">Accueil</a></nav></header>
 <div class="wrap2">
  <div class="hero"><div><h1>Étude parcellaire</h1><p>Choisis une parcelle : dossier PDF de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché) sous 3 jours ouvrés.</p></div>
-  <div class="facts"><span>90 € · 2 pour 100 € · 5 pour 150 €</span><span>3 jours ouvrés</span><span>PDF · 17 pages</span><span>Paiement après devis</span></div></div>
+  <div class="facts"><span>90 € la parcelle</span><span>100 € les 2</span><span>150 € les 5</span><span>PDF · 17 pages</span><span>3 jours ouvrés</span></div></div>
  <div id="commande" class="order">
   <div class="mapbox"><div id="carte"></div>
    <div class="mq">
@@ -121,8 +154,9 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
    <div class="hint" id="hint">Touche jusqu'à 5 parcelles, ou cherche une adresse.</div>
   </div>
   <div class="panel" id="panel">
-   <h2>Ta sélection <small style="font-weight:600;color:var(--navy2)">· jusqu'à 5 parcelles</small></h2>
+   <h2 class="st"><i>1</i>Ta sélection <small style="font-weight:600;color:var(--navy2)">jusqu'à 5 parcelles</small></h2>
    <div class="sel" id="sel">Aucune parcelle. Touche la carte.</div>
+   <h2 class="st"><i>2</i>Tes coordonnées</h2>
    <form id="form" novalidate>
         <div class="row2"><label class="fld"><span>Nom (facultatif)</span><input type="text" name="nom" autocomplete="name"></label><label class="fld"><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label></div>
         <label class="fld"><span>Précision (facultatif)</span><textarea name="message" placeholder="Votre projet, ce qui vous importe, un délai particulier…"></textarea></label>
