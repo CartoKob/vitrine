@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude parcellaire · CartoKob</title>
+<meta name="description" content="Choisissez une adresse ou une parcelle : recevez sous 3 jours ouvrés un dossier de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché, historique). 190 € par parcelle.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--navy:#101b50;--ink:#101b50;--blue:#1952f5;--muted:#677184;--line:#d4d4cf;--paper:#faf8f3;--gold:#ffd400;--serif:Georgia,'Times New Roman',serif;--ko:#b4362c;--ok:#1c7a4a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+a{color:var(--blue)}
+.wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
+header.top .brand{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--navy);text-decoration:none}
+header.top nav{display:flex;gap:22px;font-size:14px}
+header.top nav a{color:var(--muted);text-decoration:none}header.top nav a:hover{color:var(--blue)}
+.eyebrow{font-size:11px;letter-spacing:2.6px;font-weight:700;color:var(--blue);margin:0 0 12px;text-transform:uppercase}
+h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;color:var(--navy);margin:0}
+.hero{padding:44px 0 56px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:60px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin-bottom:22px}
+.hero p.lead{font-size:18px;color:var(--muted);max-width:560px;margin:0 0 26px}
+.btn{display:inline-flex;align-items:center;gap:14px;background:var(--blue);color:#fff;border:0;border-radius:30px;padding:15px 26px;font:inherit;font-size:15px;text-decoration:none;cursor:pointer}
+.btn:hover{background:#123dc6}.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--navy)}.btn.ghost:hover{background:var(--navy);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:grid;gap:0;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts span{color:var(--muted)}.facts b{font-family:var(--serif);font-size:20px;font-weight:400}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+section p.sub{color:var(--muted);max-width:640px;font-size:16px;margin:0 0 34px}
+
+/* commande */
+.order{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:30px;align-items:start}
+.mapbox{position:relative;border:1px solid var(--line);background:#e9ecef}
+#carte{height:600px}
+.leaflet-container{font-family:inherit}
+.maptools{position:absolute;z-index:500;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.maptools button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:inherit;font-size:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.hint{position:absolute;z-index:500;left:10px;bottom:10px;right:60px;background:rgba(255,255,255,.93);padding:8px 12px;font-size:12.5px;color:var(--muted);border-radius:6px;pointer-events:none}
+.panel{background:#fff;border:1px solid var(--line);padding:22px}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:-22px -22px 18px}
+.tabs button{flex:1;border:0;background:none;font:inherit;font-size:14px;padding:15px 10px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--navy);font-weight:700;border-bottom-color:var(--blue)}
+.fld{display:grid;gap:6px;margin:0 0 14px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700;position:relative}
+.fld input,.fld textarea{font:inherit;font-size:15px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 13px;outline:0;width:100%}
+.fld textarea{min-height:90px;resize:vertical}
+.fld input:focus,.fld textarea:focus{border-color:var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sugg{position:absolute;z-index:600;left:0;right:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 22px rgba(16,27,80,.14);display:none;overflow:hidden;margin-top:2px}
+.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;font-size:14px;padding:11px 13px;cursor:pointer;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink)}
+.sugg button:last-child{border:0}.sugg button:hover{background:var(--paper)}
+.sel{border:1px dashed var(--line);border-radius:8px;padding:14px 16px;margin:4px 0 18px;font-size:14px}
+.sel.ok{border:1px solid var(--blue);background:#f3f6ff}
+.sel b{display:block;font-family:var(--serif);font-size:22px;font-weight:400;color:var(--navy)}
+.sel small{color:var(--muted)}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:2px 0 16px}
+.tick input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
+.hp{position:absolute;left:-9999px}
+.msg{font-size:14px;min-height:1.3em;margin-top:12px}.msg.err{color:var(--ko)}.msg.good{color:var(--ok)}
+.how{font-size:13px;color:var(--muted);margin:14px 0 0;line-height:1.55}
+.how b{color:var(--navy)}
+
+/* contenu */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.grid3 article{padding:24px 26px 26px 0;border-bottom:1px solid var(--line)}
+.grid3 article:not(:nth-child(3n+1)){padding-left:26px;border-left:1px solid var(--line)}
+.grid3 .n{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:700}
+.grid3 h3{font-size:22px;margin:8px 0 8px}
+.grid3 p{margin:0;color:var(--muted);font-size:14.5px}
+.note{font-size:13px;color:var(--muted);margin-top:22px;max-width:760px}
+
+/* exemples */
+.ex-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.ex-tabs button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer;color:var(--navy)}
+.ex-tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ex{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:30px;align-items:start}
+.viewer{border:1px solid var(--line);background:#fff}
+.viewer img.big{display:block;width:100%;height:auto;cursor:zoom-in}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px;border-top:1px solid var(--line);background:var(--paper)}
+.thumbs button{flex:none;width:96px;border:2px solid transparent;padding:0;background:#fff;cursor:pointer}
+.thumbs button.on{border-color:var(--blue)}
+.thumbs img{display:block;width:100%}
+.exinfo h3{font-size:28px;margin-bottom:6px}
+.exinfo p{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.kv{border-top:1px solid var(--line);margin:0 0 18px}
+.kv div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--muted)}
+.lb{position:fixed;inset:0;z-index:1000;background:rgba(10,15,40,.9);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:16px 0}
+details summary{cursor:pointer;font-weight:600;font-size:16px;color:var(--navy)}
+details p{color:var(--muted);margin:10px 0 0;font-size:15px;max-width:760px}
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+@media(max-width:900px){
+ .hero,.order,.ex{grid-template-columns:1fr;gap:30px}
+ .grid3{grid-template-columns:1fr}.grid3 article{padding:22px 0!important;border-left:0!important}
+ #carte{height:420px}.wrap{width:calc(100% - 32px)}header.top nav a:not(:last-child){display:none}
+ .row2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="../">CartoKob</a><nav><a href="#commande">Commander</a><a href="#contenu">Contenu</a><a href="#exemples">Exemples</a><a href="#faq">Questions</a><a href="../">Accueil</a></nav></header>
+
+<div class="hero">
+  <div>
+    <p class="eyebrow">Étude parcellaire</p>
+    <h1>Tout savoir d'une parcelle avant de s'engager.</h1>
+    <p class="lead">Indiquez une adresse ou une parcelle. Vous recevez, sous 3 jours ouvrés, un dossier de 17 pages : cadastre, règles du PLU, servitudes, risques, relief et végétation mesurés au LiDAR, accès, marché immobilier et histoire du site.</p>
+    <div class="cta"><a class="btn" href="#commande">Choisir ma parcelle <span aria-hidden="true">↓</span></a><a class="btn ghost" href="#exemples">Voir trois exemples</a></div>
+  </div>
+  <div class="facts">
+    <div><span>Prix par parcelle</span><b>190 €</b></div>
+    <div><span>Livraison</span><b>3 jours ouvrés</b></div>
+    <div><span>Format</span><b>PDF · 17 pages</b></div>
+    <div><span>Paiement</span><b>après devis</b></div>
+  </div>
+</div>
+</div>
+
+<section id="commande"><div class="wrap">
+  <p class="eyebrow">Commander</p>
+  <h2>1. Choisissez la parcelle. 2. Envoyez la demande.</h2>
+  <p class="sub">Aucun paiement maintenant : je vérifie que la parcelle est couverte, puis je vous envoie un devis avec un lien de paiement sécurisé. L'étude est livrée sous 3 jours ouvrés après règlement.</p>
+  <div class="order">
+    <div class="mapbox"><div id="carte"></div>
+      <div class="maptools"><button id="btnFond" type="button">Photo aérienne</button><button id="btnCad" type="button">Cadastre : oui</button></div>
+      <div class="hint" id="hint">Zoomez puis cliquez sur une parcelle, ou cherchez une adresse.</div>
+    </div>
+    <div class="panel">
+      <div class="tabs"><button type="button" id="tAdr" class="on">Par adresse</button><button type="button" id="tPar">Par référence cadastrale</button></div>
+      <div id="vAdr">
+        <label class="fld">Adresse<input id="adresse" type="search" autocomplete="off" placeholder="Numéro, rue, commune"><div class="sugg" id="sugg"></div></label>
+      </div>
+      <div id="vPar" style="display:none">
+        <label class="fld">Commune<input id="commune" type="search" autocomplete="off" placeholder="Nom de la commune"><div class="sugg" id="suggC"></div></label>
+        <div class="row2"><label class="fld">Section<input id="section" type="text" maxlength="2" placeholder="AB"></label><label class="fld">Numéro<input id="numero" type="text" inputmode="numeric" maxlength="4" placeholder="0123"></label></div>
+        <button class="btn ghost" id="btnTrouver" type="button" style="margin-bottom:14px">Trouver la parcelle</button>
+      </div>
+      <div class="sel" id="sel">Aucune parcelle sélectionnée.</div>
+      <form id="form" novalidate>
+        <div class="row2"><label class="fld">Nom (facultatif)<input type="text" name="nom" autocomplete="name"></label><label class="fld">E-mail<input type="email" name="email" autocomplete="email" required></label></div>
+        <label class="fld">Précision (facultatif)<textarea name="message" placeholder="Votre projet, ce qui vous importe, un délai particulier…"></textarea></label>
+        <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="tick"><input type="checkbox" name="consentement" required><span>J'accepte que ces informations servent à traiter ma demande, sans autre usage. <a href="../cgv/" target="_blank" rel="noopener">Conditions</a></span></label>
+        <button class="btn" id="btnEnvoyer" type="submit" disabled>Envoyer la demande · 190 €</button>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+      <p class="how"><b>Plusieurs parcelles, un îlot, un terrain en cours de division ?</b> Décrivez-le dans la précision : le devis s'adapte.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="contenu"><div class="wrap">
+  <p class="eyebrow">Dans le dossier</p>
+  <h2>Dix sujets, une seule lecture.</h2>
+  <p class="sub">Chaque page s'appuie sur des données officielles, avec la source et la date. La synthèse de la page 2 classe les points à vérifier.</p>
+  <div class="grid3">
+    <article><span class="n">PAGES 2 À 4</span><h3>Identité et situation</h3><p>Références cadastrales, surface mesurée, géométrie, rattachements administratifs, plan IGN et photographie aérienne.</p></article>
+    <article><span class="n">PAGE 5</span><h3>Bâti et occupation</h3><p>Bâtiments, emprise et part de la parcelle bâtie, hauteurs BD TOPO comparées à la hauteur mesurée au LiDAR.</p></article>
+    <article><span class="n">PAGES 6 ET 7</span><h3>Relief et végétation LiDAR</h3><p>Altitudes, pentes, exposition, coupe du terrain, couvert végétal et hauteur des arbres, au mètre près.</p></article>
+    <article><span class="n">PAGES 8 ET 9</span><h3>PLU et servitudes</h3><p>Zone du document en vigueur, prescriptions, servitudes d'utilité publique sur la parcelle et dans 500 m.</p></article>
+    <article><span class="n">PAGES 10 ET 11</span><h3>Risques</h3><p>Risques naturels à l'adresse, catastrophes naturelles reconnues, installations classées et anciens sites d'activité.</p></article>
+    <article><span class="n">PAGES 12 ET 13</span><h3>Environnement et accès</h3><p>Natura 2000, ZNIEFF, parc naturel, eau ; temps d'accès à pied et en voiture, gares les plus proches.</p></article>
+    <article><span class="n">PAGE 14</span><h3>Marché</h3><p>Ventes réelles à proximité (demandes de valeurs foncières) : prix médians par type de bien et liste des mutations.</p></article>
+    <article><span class="n">PAGE 15</span><h3>Historique</h3><p>Photographies aériennes anciennes (dès les années 1950) comparées à la vue actuelle pour repérer un ancien usage.</p></article>
+    <article><span class="n">PAGES 16 ET 17</span><h3>Voisinage et sources</h3><p>Parcelles dans 100 m, zone et emprise bâtie de chacune ; sources, dates et limites de l'étude.</p></article>
+  </div>
+  <p class="note">Document d'information produit à partir de données ouvertes. Il ne remplace ni un certificat d'urbanisme, ni un état des risques officiel, ni un avis de notaire ou de géomètre. Les noms de propriétaires personnes physiques ne figurent pas dans les données ouvertes et ne sont pas inclus.</p>
+</div></section>
+
+<section id="exemples"><div class="wrap">
+  <p class="eyebrow">Exemples</p>
+  <h2>Trois dossiers réels.</h2>
+  <p class="sub">Trois parcelles très différentes, traitées de bout en bout. Cliquez sur une page pour l'agrandir ; chaque exemple se télécharge en PDF.</p>
+  <div class="ex-tabs" id="exTabs"></div>
+  <div class="ex">
+    <div class="viewer"><img class="big" id="exImg" alt="Page de l'exemple"><div class="thumbs" id="thumbs"></div></div>
+    <div class="exinfo"><h3 id="exT"></h3><p id="exD"></p><div class="kv" id="exKV"></div><a class="btn" id="exPdf" href="#" download>Télécharger l'exemple (PDF) <span aria-hidden="true">↓</span></a></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <p class="eyebrow">Questions</p>
+  <h2>Avant de commander.</h2>
+  <details><summary>Quelles parcelles sont couvertes ?</summary><p>Toute la France métropolitaine et les territoires où le cadastre, le Géoportail de l'urbanisme et le LiDAR HD de l'IGN sont publiés. Si une donnée manque sur votre secteur (pas de PLU numérisé, LiDAR pas encore livré), la page le dit clairement, et je vous préviens avant le devis.</p></details>
+  <details><summary>Quand paie-t-on ?</summary><p>Après la demande. Je vérifie la parcelle, puis je vous envoie un devis avec un lien de paiement sécurisé. L'étude est livrée sous 3 jours ouvrés après le règlement, par e-mail, en PDF.</p></details>
+  <details><summary>L'étude a-t-elle une valeur juridique ?</summary><p>Non. C'est un document d'information. Pour une vente, une division ou un permis, les actes officiels (certificat d'urbanisme, état des risques, plan de bornage) restent nécessaires ; l'étude vous dit où regarder et quoi demander.</p></details>
+  <details><summary>Peut-on obtenir le nom du propriétaire ?</summary><p>Non, pour les personnes physiques : cette information n'est pas publique. Pour un propriétaire public ou une personne morale, c'est possible sur demande.</p></details>
+  <details><summary>Et si je veux autre chose (carte, zone, outil) ?</summary><p>Écrivez-moi depuis le <a href="../#contact">formulaire de contact</a> : cartes sur mesure, études de zone, analyses du relief.</p></details>
+</div></section>
+
+<div class="wrap"><footer><span>© CartoKob · Données : IGN, DGFiP, Cerema, BRGM, Géorisques</span><span><a href="../cgv/">Conditions</a> · <a href="../">Accueil</a></span></footer></div>
+
+<div class="lb" id="lb"><img id="lbImg" alt=""></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API='https://cartokob-etude.cartokob.workers.dev/api';
+const GEO='https://data.geopf.fr/geocodage';
+const CARTO='https://apicarto.ign.fr/api/cadastre/parcelle';
+const $=id=>document.getElementById(id);
+const wmts=(l,f)=>'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal&TILEMATRIXSET=PM&FORMAT='+f+'&LAYER='+l+'&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
+const plan=L.tileLayer(wmts('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2','image/png'),{maxZoom:19,attribution:'© IGN'});
+const ortho=L.tileLayer(wmts('ORTHOIMAGERY.ORTHOPHOTOS','image/jpeg'),{maxZoom:19,attribution:'© IGN'});
+const cad=L.tileLayer(wmts('CADASTRALPARCELS.PARCELLAIRE_EXPRESS','image/png'),{maxZoom:19,minZoom:15,opacity:.9});
+const map=L.map('carte',{center:[49.05,2.1],zoom:11,minZoom:5,maxZoom:19,layers:[plan,cad]});
+let photo=false,cadOn=true,couche=null,parcelle=null;
+$('btnFond').onclick=()=>{photo=!photo;if(photo){map.removeLayer(plan);ortho.addTo(map).bringToBack();$('btnFond').textContent='Plan'}else{map.removeLayer(ortho);plan.addTo(map).bringToBack();$('btnFond').textContent='Photo aérienne'}};
+$('btnCad').onclick=()=>{cadOn=!cadOn;if(cadOn)cad.addTo(map);else map.removeLayer(cad);$('btnCad').textContent='Cadastre : '+(cadOn?'oui':'non')};
+
+function etat(){ $('btnEnvoyer').disabled=!parcelle }
+function afficher(f,label){
+  const p=f.properties;
+  if(couche)map.removeLayer(couche);
+  couche=L.geoJSON(f,{style:{color:'#e6b800',weight:3,fillColor:'#ffd400',fillOpacity:.35}}).addTo(map);
+  const b=couche.getBounds();
+  const c=b.getCenter();
+  parcelle={idu:p.idu||((p.code_insee||'')+(p.com_abs||'000')+(p.section||'')+(p.numero||'')),commune:p.nom_com||'',contenance:p.contenance||null,lon:c.lng,lat:c.lat,adresse:label||''};
+  const sec=(p.section||'').replace(/^0+(?=.)/,'');
+  $('sel').className='sel ok';
+  $('sel').innerHTML='<b>Parcelle '+sec+' '+String(p.numero||'').replace(/^0+/,'')+'</b>'+parcelle.commune+(p.contenance?' · '+Number(p.contenance).toLocaleString('fr-FR')+' m²':'')+'<br><small>'+(label?label+' · ':'')+'référence '+parcelle.idu+'</small>';
+  if(!label){ fetch(GEO+'/reverse?lon='+c.lng+'&lat='+c.lat+'&limit=1').then(r=>r.json()).then(j=>{const l=j.features&&j.features[0]&&j.features[0].properties.label;if(l&&parcelle){parcelle.adresse=l;$('sel').innerHTML=$('sel').innerHTML.replace('<small>','<small>'+l+' · ')}}).catch(()=>{}) }
+  map.fitBounds(b,{maxZoom:18,padding:[40,40]});
+  $('hint').textContent='Parcelle sélectionnée. Cliquez ailleurs pour en choisir une autre.';
+  etat();
+}
+async function parcelleAuPoint(lat,lng,label){
+  $('hint').textContent='Recherche de la parcelle…';
+  try{
+    const geom=encodeURIComponent(JSON.stringify({type:'Point',coordinates:[lng,lat]}));
+    const j=await (await fetch(CARTO+'?geom='+geom)).json();
+    if(!j.features||!j.features.length){$('hint').textContent='Aucune parcelle ici (route, eau ?). Cliquez plus près.';return}
+    afficher(j.features[0],label);
+  }catch(e){$('hint').textContent='Service cadastre indisponible, réessayez.'}
+}
+map.on('click',e=>{ if(map.getZoom()<16){map.setView(e.latlng,17);$('hint').textContent='Cliquez maintenant sur la parcelle.';return} parcelleAuPoint(e.latlng.lat,e.latlng.lng,'') });
+
+/* onglets */
+function onglet(a){ $('tAdr').className=a?'on':'';$('tPar').className=a?'':'on';$('vAdr').style.display=a?'':'none';$('vPar').style.display=a?'none':'' }
+$('tAdr').onclick=()=>onglet(true);$('tPar').onclick=()=>onglet(false);
+
+/* recherche d'adresse */
+function suggerer(input,box,params,choisir){
+  let t=null;
+  input.addEventListener('input',()=>{clearTimeout(t);const q=input.value.trim();if(q.length<3){box.style.display='none';return}
+    t=setTimeout(async()=>{try{const j=await (await fetch(GEO+'/search?limit=5&'+params+'&q='+encodeURIComponent(q))).json();box.innerHTML='';
+      (j.features||[]).forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=f.properties.label+(params.includes('municipality')?' ('+f.properties.postcode+')':'');b.onclick=()=>{box.style.display='none';choisir(f)};box.appendChild(b)});
+      box.style.display=box.children.length?'block':'none'}catch(e){}},250)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=box.querySelector('button');if(b){e.preventDefault();b.click()}}});
+}
+suggerer($('adresse'),$('sugg'),'type=housenumber&type=street',f=>{ $('adresse').value=f.properties.label;const[lng,lat]=f.geometry.coordinates;map.setView([lat,lng],18);parcelleAuPoint(lat,lng,f.properties.label)});
+let insee='';
+suggerer($('commune'),$('suggC'),'type=municipality',f=>{$('commune').value=f.properties.city||f.properties.label;insee=f.properties.citycode;const[lng,lat]=f.geometry.coordinates;map.setView([lat,lng],14)});
+$('commune').addEventListener('input',()=>{insee=''});
+$('btnTrouver').onclick=async()=>{
+  const s=$('section').value.trim().toUpperCase(),n=$('numero').value.trim().padStart(4,'0');
+  if(!insee||!s||!/^\d{1,4}$/.test($('numero').value.trim())){$('hint').textContent='Choisissez la commune dans la liste, puis saisissez section et numéro.';return}
+  try{
+    let f=null;
+    for(const sec of (s.length===1?[s,'0'+s]:[s])){const j=await (await fetch(CARTO+'?code_insee='+insee+'&section='+sec+'&numero='+n)).json();if(j.features&&j.features.length){f=j.features[0];break}}
+    if(!f){$('hint').textContent='Parcelle introuvable : vérifiez la section et le numéro.';return}
+    afficher(f,'');
+  }catch(e){$('hint').textContent='Service cadastre indisponible, réessayez.'}
+};
+
+/* envoi */
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('msg');m.className='msg';m.textContent='';
+  const d=new FormData($('form'));
+  if(!parcelle){m.className='msg err';m.textContent='Sélectionnez d\'abord une parcelle.';return}
+  if(!d.get('consentement')){m.className='msg err';m.textContent='Cochez la case pour continuer.';return}
+  $('btnEnvoyer').disabled=true;
+  try{
+    const r=await fetch(API+'/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'parcellaire',nom:d.get('nom'),email:d.get('email'),message:d.get('message'),site:d.get('site'),consentement:true,parcelle})});
+    const j=await r.json();if(!r.ok)throw new Error(j.erreur||'Erreur');
+    m.className='msg good';m.textContent='Demande envoyée (réf. '+j.id+'). Je reviens vers vous avec le devis, en général sous 24 h ouvrées.';$('form').reset();
+  }catch(x){m.className='msg err';m.textContent=(x.message&&x.message!=='Failed to fetch')?x.message:'Envoi impossible pour le moment. Réessayez plus tard.'}
+  etat();
+});
+
+/* exemples */
+const PAGES=['Couverture','Synthèse','Identité','Situation','Bâti','Relief','Végétation','PLU','Servitudes','Risques naturels','Risques technologiques','Environnement','Accès','Marché','Historique','Voisinage','Sources'];
+const EX=[
+ {k:'larocheguyon',t:'La Roche-Guyon',d:'Parcelle du château, en zone naturelle, entre falaise et Seine : monuments historiques, site classé, plan de prévention des risques.',kv:[['Parcelle','0B 916'],['Surface','10 501 m²'],['Zone du PLU','Nc'],['Pente moyenne','28 %'],['Bâtiments','6']]},
+ {k:'osny',t:'Osny, zone d\'activités',d:'Grand terrain d\'activité en travaux : relief remanié, lignes électriques, canalisations, installations classées voisines.',kv:[['Parcelle','AT 69'],['Surface','125 802 m²'],['Zone du PLU','UI'],['Pente moyenne','9 %'],['Végétation','14 %']]},
+ {k:'cergy',t:'Cergy, quartier de la préfecture',d:'Petite parcelle urbaine sur dalle : bâti dense, hauteurs, desserte, marché immobilier du secteur.',kv:[['Parcelle','AY 69'],['Surface','1 674 m²'],['Zone du PLU','UD (dalle)'],['Emprise bâtie','51 %'],['Altitude moyenne','45 m']]}
+];
+let cur=0,pg=1;
+function montrer(){
+  const e=EX[cur],n=String(pg+1).padStart(2,'0');
+  $('exImg').src='exemples/'+e.k+'/p'+n+'.jpg';$('exImg').alt=e.t+' : page '+(pg+1)+' ('+PAGES[pg]+')';
+  [...$('thumbs').children].forEach((b,i)=>b.className=i===pg?'on':'');
+}
+function exemple(i){
+  cur=i;pg=1;const e=EX[i];
+  [...$('exTabs').children].forEach((b,j)=>b.className=j===i?'on':'');
+  $('exT').textContent=e.t;$('exD').textContent=e.d;
+  $('exKV').innerHTML=e.kv.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
+  $('exPdf').href='exemples/'+e.k+'/exemple-etude-parcellaire-'+e.k+'.pdf';
+  $('thumbs').innerHTML='';
+  PAGES.forEach((p,j)=>{const b=document.createElement('button');b.type='button';b.title=p;b.innerHTML='<img loading="lazy" alt="'+p+'" src="exemples/'+e.k+'/p'+String(j+1).padStart(2,'0')+'.jpg">';b.onclick=()=>{pg=j;montrer()};$('thumbs').appendChild(b)});
+  pg=0;montrer();
+}
+EX.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e.t;b.onclick=()=>exemple(i);$('exTabs').appendChild(b)});
+exemple(0);
+$('exImg').onclick=()=>{$('lbImg').src=$('exImg').src;$('lb').style.display='flex'};
+$('lb').onclick=()=>{$('lb').style.display='none'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').style.display='none'});
+</script>
+</body>
+</html>
