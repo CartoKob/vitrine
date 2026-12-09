@@ -10,17 +10,18 @@
 <link rel="stylesheet" href="/ck.css">
 <style>
 .hero{position:relative;padding:clamp(40px,6vw,80px) 0 clamp(50px,7vw,90px)}
-.hero .g{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,4vw,64px);align-items:center}
+.hero .g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,4vw,64px);align-items:center}
 .hero h1{margin:0 0 22px}.hero .lead{max-width:34em;margin-bottom:30px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .chips span{font-weight:700;font-size:13.5px;border:2px solid var(--navy);border-radius:99px;padding:5px 14px;background:var(--white)}
 .chips span:nth-child(2){background:var(--p-gold)}.chips span:nth-child(3){background:var(--p-blue)}.chips span:nth-child(4){background:var(--mint)}
 /* carrousel */
-.car{position:relative}
+.hero .g>*{min-width:0}
+.car{position:relative;min-width:0;max-width:100%}
 .car .track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 8px 26px;margin:-10px -8px 0;-webkit-overflow-scrolling:touch}
 .car .track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 88%;scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;padding:24px 24px 22px;min-height:360px;border-radius:26px;transform:rotate(var(--r,0deg))}
+.slide{flex:0 0 min(88%,440px);scroll-snap-align:center;display:flex;flex-direction:column;gap:12px;padding:24px 24px 22px;min-height:360px;border-radius:26px;transform:rotate(var(--r,0deg))}
 .slide:nth-child(odd){--r:-1.2deg}.slide:nth-child(even){--r:1deg}
 .slide .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .slide .n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--white);border:var(--ol);font-weight:800;font-size:17px}
@@ -64,7 +65,7 @@ dialog{border:var(--ol);background:var(--cream);color:var(--navy);padding:34px;w
 dialog::backdrop{background:rgba(42,37,96,.55)}
 dialog h2{font-size:28px;margin:14px 0 8px}dialog p{font-weight:500;margin:0 0 14px}
 dialog .close{position:absolute;right:14px;top:10px;background:none;border:0;color:var(--navy);font-size:30px;cursor:pointer}
-@media(max-width:980px){.hero .g{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.about,.cbox{grid-template-columns:1fr;gap:26px}}
+@media(max-width:980px){.hero .g{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.about,.cbox{grid-template-columns:1fr;gap:26px}}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.slide{flex-basis:84%;min-height:330px}.cta .btn{width:100%;justify-content:center}.arch{grid-template-columns:1fr;gap:12px}.row2{grid-template-columns:1fr}.cform button[type=submit]{width:100%}.card{transform:none!important}}
 </style>
 </head>
