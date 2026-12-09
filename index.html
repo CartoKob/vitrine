@@ -14,7 +14,7 @@
 .hero .g{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.95fr);gap:clamp(24px,4vw,48px);align-items:center}
 .hero .g>*{min-width:0}
 .hero h1{margin:0 0 14px;font-size:clamp(32px,4.6vw,56px)}.hero .lead{max-width:32em;margin-bottom:20px;font-size:16px}
-.cta{display:flex;flex-wrap:wrap;gap:10px}
+.cta{display:flex;flex-wrap:nowrap;gap:10px}.cta .btn{white-space:nowrap;padding:10px 18px;font-size:14px}
 .car{position:relative;min-width:0;max-width:100%}
 .car .track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 6px 16px;margin:-6px -6px 0;-webkit-overflow-scrolling:touch}
 .car .track::-webkit-scrollbar{display:none}
@@ -75,16 +75,16 @@ dialog .close{position:absolute;right:12px;top:8px;background:none;border:0;colo
    <h1>Le territoire, sous un <span class="hl">autre regard.</span></h1>
    <p class="lead">Cartes interactives, nuages de points 3D et études, pour lire un lieu en quelques clics.</p>
    <div class="cta">
-    <a class="btn gold" href="/parcelle/" target="_blank" rel="noopener">Ouvrir CartoParcelle</a>
-    <a class="btn" href="lidarexpress/" target="_blank" rel="noopener">Scanner une zone · 3 €</a>
+    <a class="btn gold" href="/parcelle/" target="_blank" rel="noopener">CartoParcelle</a>
+    <a class="btn" href="lidarexpress/" target="_blank" rel="noopener">LiDAR Express</a>
    </div>
   </div>
   <div class="car" id="car" aria-roledescription="carrousel" aria-label="Les produits CartoKob">
    <div class="track" id="track">
     <a class="slide sticker c-gold" href="/parcelle/" target="_blank" rel="noopener"><div class="row"><span class="n">01</span><span class="tag">Accès libre</span></div><h3>CartoParcelle</h3><p>Portrait de commune, diagnostic parcellaire, mutations DVF, urbanisme et risques, à la parcelle près.</p><div class="px"><span>Gratuit</span><i aria-hidden="true">→</i></div></a>
-    <a class="slide sticker c-pink" href="lidarexpress/" target="_blank" rel="noopener"><div class="row"><span class="n">02</span><span class="tag">3 € · 3 scans</span></div><h3>LiDAR Express</h3><p>Un point sur la carte, le nuage 3D de la zone en quelques minutes. Depuis ton téléphone.</p><div class="px"><span>Dès 1 € le scan · ou 20 €/mois illimité</span><i aria-hidden="true">→</i></div></a>
-    <a class="slide sticker c-blue" href="etude/" target="_blank" rel="noopener"><div class="row"><span class="n">03</span><span class="tag">Sur commande</span></div><h3>Analyse LiDAR</h3><p>Tracez votre zone : nuage de points 3D interactif ou étude cartographique complète en PDF.</p><div class="px"><span>Dès 5 €</span><i aria-hidden="true">→</i></div></a>
-    <a class="slide sticker c-teal" href="etude-parcellaire/" target="_blank" rel="noopener"><div class="row"><span class="n">04</span><span class="tag">99 €</span></div><h3>Étude parcellaire</h3><p>Un dossier de 17 pages sur un terrain : règlement, risques, relief et marché. Livré sous 3 jours ouvrés.</p><div class="px"><span>Voir un exemple</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-pink" href="lidarexpress/" target="_blank" rel="noopener"><div class="row"><span class="n">02</span><span class="tag">Sur téléphone</span></div><h3>LiDAR Express</h3><p>Un point sur la carte, le nuage 3D de la zone en quelques minutes. Depuis ton téléphone.</p><div class="px"><span>Scanner une zone</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-blue" href="etude/" target="_blank" rel="noopener"><div class="row"><span class="n">03</span><span class="tag">Sur commande</span></div><h3>Analyse LiDAR</h3><p>Tracez votre zone : nuage de points 3D interactif ou étude cartographique complète en PDF.</p><div class="px"><span>Commander</span><i aria-hidden="true">→</i></div></a>
+    <a class="slide sticker c-teal" href="etude-parcellaire/" target="_blank" rel="noopener"><div class="row"><span class="n">04</span><span class="tag">Sur commande</span></div><h3>Étude parcellaire</h3><p>Un dossier de 17 pages sur un terrain : règlement, risques, relief et marché. Livré sous 3 jours ouvrés.</p><div class="px"><span>Voir un exemple</span><i aria-hidden="true">→</i></div></a>
     <a class="slide sticker c-lilac" href="https://cartokob.github.io/transports-idf/" target="_blank" rel="noopener"><div class="row"><span class="n">05</span><span class="tag">Accès libre</span></div><h3>Île-de-France en mouvement</h3><p>Bus, tram, métro, RER et trains au fil d'une journée type. Accélérez le temps, isolez une ligne.</p><div class="px"><span>Explorer</span><i aria-hidden="true">→</i></div></a>
     <a class="slide sticker c-cream" href="https://ddt95.github.io/na-ratere-polynesie/" target="_blank" rel="noopener"><div class="row"><span class="n">06</span><span class="tag">Accès libre</span></div><h3>Nā Rātere</h3><p>Les liaisons de transport entre les îles de Polynésie française : bus, ferries, avions.</p><div class="px"><span>Explorer</span><i aria-hidden="true">→</i></div></a>
    </div>
@@ -97,9 +97,9 @@ dialog .close{position:absolute;right:12px;top:8px;background:none;border:0;colo
  <div class="sh"><h2>Tous les outils</h2><p>Gratuits ou payants, sans compte.</p></div>
  <div class="liste">
   <a class="li" href="/parcelle/" target="_blank" rel="noopener"><span class="pt" style="background:var(--gold)"></span><b>CartoParcelle</b><span class="d">Portrait de commune, parcelle, DVF, urbanisme, risques</span><span class="pr">Gratuit</span><i aria-hidden="true">→</i></a>
-  <a class="li" href="lidarexpress/" target="_blank" rel="noopener"><span class="pt" style="background:var(--pink2)"></span><b>LiDAR Express</b><span class="d">Nuage 3D d'une zone de 220 m, depuis ton téléphone</span><span class="pr">3 € · 20 €/mois</span><i aria-hidden="true">→</i></a>
-  <a class="li" href="etude/" target="_blank" rel="noopener"><span class="pt" style="background:var(--p-blue)"></span><b>Analyse LiDAR</b><span class="d">Nuage 3D ou étude PDF complète sur la zone de ton choix</span><span class="pr">Dès 5 €</span><i aria-hidden="true">→</i></a>
-  <a class="li" href="etude-parcellaire/" target="_blank" rel="noopener"><span class="pt" style="background:var(--teal)"></span><b>Étude parcellaire</b><span class="d">Dossier de 17 pages sur un terrain, livré en 3 jours</span><span class="pr">99 €</span><i aria-hidden="true">→</i></a>
+  <a class="li" href="lidarexpress/" target="_blank" rel="noopener"><span class="pt" style="background:var(--pink2)"></span><b>LiDAR Express</b><span class="d">Nuage 3D d'une zone de 220 m, depuis ton téléphone</span><span class="pr"></span><i aria-hidden="true">→</i></a>
+  <a class="li" href="etude/" target="_blank" rel="noopener"><span class="pt" style="background:var(--p-blue)"></span><b>Analyse LiDAR</b><span class="d">Nuage 3D ou étude PDF complète sur la zone de ton choix</span><span class="pr"></span><i aria-hidden="true">→</i></a>
+  <a class="li" href="etude-parcellaire/" target="_blank" rel="noopener"><span class="pt" style="background:var(--teal)"></span><b>Étude parcellaire</b><span class="d">Dossier de 17 pages sur un terrain, livré en 3 jours</span><span class="pr"></span><i aria-hidden="true">→</i></a>
   <a class="li" href="https://cartokob.github.io/transports-idf/" target="_blank" rel="noopener"><span class="pt" style="background:var(--lilac)"></span><b>Île-de-France en mouvement</b><span class="d">Bus, tram, métro, RER et trains sur une journée type</span><span class="pr">Gratuit</span><i aria-hidden="true">→</i></a>
   <a class="li" href="https://ddt95.github.io/na-ratere-polynesie/" target="_blank" rel="noopener"><span class="pt" style="background:var(--mint)"></span><b>Nā Rātere</b><span class="d">Les liaisons de transport entre les îles de Polynésie</span><span class="pr">Gratuit</span><i aria-hidden="true">→</i></a>
   <a class="li" href="https://cartokob.pages.dev/" target="_blank" rel="noopener"><span class="pt" style="background:var(--cream)"></span><b>Où voir l'éclipse ?</b><span class="d">Archive : l'éclipse du 12 août 2026 en France</span><span class="pr">Archive</span><i aria-hidden="true">→</i></a>
