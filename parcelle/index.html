@@ -181,7 +181,8 @@ function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n
  selLayer.clearLayers();SEL.forEach(s=>L.geoJSON(s.f,{style:{color:'#2a2560',weight:2,dashArray:'5 4',fillColor:'#2a2560',fillOpacity:.12},interactive:false}).addTo(selLayer));
  try{localStorage.setItem('ck_parcelles',JSON.stringify(SEL.map(s=>s.idu)))}catch(e){}}
 function btnSel(){const b=$('bAdd');if(!b||!curP)return;const has=SEL.some(s=>s.idu===curP.idu);b.textContent=has?'✓ Sélectionnée':(SEL.length>=MAX?'5 maximum':'+ Ajouter ('+SEL.length+'/'+MAX+')');b.disabled=!has&&SEL.length>=MAX;b.classList.toggle('on',has)}
-$('trGo').onclick=()=>{location.href='/etude-parcellaire/#commande'};
+const goEtude=()=>{const ids=SEL.map(x=>x.idu);try{localStorage.setItem('ck_parcelles',JSON.stringify(ids))}catch(e){}location.href='/etude-parcellaire/'+(ids.length?'?p='+ids.join(','):'')+'#commande'};
+$('trGo').onclick=goEtude;
 $('trX').onclick=()=>{SEL=[];tray();try{localStorage.removeItem('ck_parcelles')}catch(e){}btnSel()};
 
 map.on('click',async ev=>{
@@ -206,7 +207,7 @@ map.on('click',async ev=>{
   row('r-urba','Zonage','…');row('r-ris','Risques','…');row('r-dvf','Ventes autour','…');row('r-ref','Réf. cadastrale',esc(p.idu));
   $('sh2').innerHTML='<div class="act"><button type="button" class="or" id="bAdd"></button><button type="button" id="bEtude">Voir l\'étude complète</button></div>';
   $('bAdd').onclick=()=>{const i=SEL.findIndex(s=>s.idu===curP.idu);if(i>=0)SEL.splice(i,1);else if(SEL.length<MAX)SEL.push({idu:curP.idu,f:curP.f});tray();btnSel()};
-  $('bEtude').onclick=()=>{if(!SEL.some(s=>s.idu===curP.idu)&&SEL.length<MAX){SEL.push({idu:curP.idu,f:curP.f});tray()}try{localStorage.setItem('ck_parcelles',JSON.stringify(SEL.map(s=>s.idu)))}catch(e){}location.href='/etude-parcellaire/#commande'};
+  $('bEtude').onclick=()=>{if(!SEL.some(s=>s.idu===curP.idu)&&SEL.length<MAX){SEL.push({idu:curP.idu,f:curP.f});tray()}goEtude()};
   btnSel();
   const tz=document.createElement('p');tz.className='tz';tz.textContent='Dans l\'étude (PDF, 17 pages) : règlement du PLU, servitudes, risques à l\'adresse, relief et arbres au LiDAR, accès, marché, historique du site.';$('body').appendChild(tz);
   history.replaceState(null,'','#'+cen.lat.toFixed(6)+','+cen.lng.toFixed(6));
