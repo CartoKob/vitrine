@@ -238,5 +238,6 @@ try{const s=JSON.parse(localStorage.getItem('ck_parcelles')||'[]');s.slice(0,MAX
 /* lien partagé */
 (function(){const m=location.hash.match(/^#(-?\d+\.\d+),(-?\d+\.\d+)$/);if(!m)return;const ll=L.latLng(+m[1],+m[2]);map.setView(ll,18);setTimeout(()=>map.fire('click',{latlng:ll}),700)})();
 </script>
+<script src="/ck-hit.js" defer></script>
 </body>
 </html>
