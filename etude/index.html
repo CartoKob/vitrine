@@ -88,7 +88,7 @@ input[type=text],input[type=email]{width:100%;font:inherit;font-weight:500;font-
   <h2>Ta commande</h2>
   <div class="choix">
    <label class="carte-choix"><input type="radio" name="produit" value="nuage"><b>Nuage 3D · dès 5 €</b><span>Petite zone (0,25 km² max), page HTML interactive</span></label>
-   <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète · dès 49 €</b><span>PDF 18 pages + rapport + nuage 3D</span></label>
+   <label class="carte-choix"><input type="radio" name="produit" value="etude" checked><b>Étude complète · dès 29 €</b><span>PDF 18 pages + rapport + nuage 3D</span></label>
   </div>
   <details class="inc"><summary>Ce qui est inclus</summary><ul class="contenu" id="contenu"></ul></details>
   <div class="chiffres">
@@ -122,7 +122,7 @@ const CONFIG = {
   // Mettre prix = null : mode « demande » (pas de paiement, la commande arrive par e-mail).
   prix: {
     nuage: [{maxKm2: 0.05, eur: 5}, {maxKm2: 0.15, eur: 10}, {maxKm2: 0.25, eur: 15}],
-    etude: [{maxKm2: 0.25, eur: 49}, {maxKm2: 1, eur: 99}, {maxKm2: 4, eur: 190}]
+    etude: [{maxKm2: 0.25, eur: 29}, {maxKm2: 1, eur: 39}, {maxKm2: 4, eur: 49}]
   },
   franceMetro: {s:41.0, n:51.5, w:-5.6, e:9.9}
 };

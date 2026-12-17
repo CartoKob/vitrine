@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Parcelle à la loupe · CartoKob</title>
-<meta name="description" content="Choisissez une adresse ou une parcelle : recevez sous 3 jours ouvrés un dossier de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché, historique). 90 € par parcelle.">
+<meta name="description" content="Choisissez une adresse ou une parcelle : recevez sous 3 jours ouvrés un dossier de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché, historique). 29 € la première parcelle.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="/ck.css">
 <style>
@@ -191,7 +191,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  <nav aria-label="Navigation"><a href="#exemples">Exemples</a><a href="#faq">Questions</a><a href="/parcelle/">CartoParcelle</a><a href="/">Accueil</a></nav></header>
 <div class="wrap2">
  <div class="hero"><div><h1><svg class="loupe" viewBox="0 0 64 64" aria-hidden="true" ><circle cx="26" cy="26" r="19" fill="#d6e6f7"/><path d="M16 31 L21 16 L36 20 L33 35 Z" fill="#edb24a" stroke="#2a2560" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 22 A15 15 0 0 1 24 11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="26" r="19" fill="none" stroke="#2a2560" stroke-width="4.5"/><rect x="42" y="37" width="24" height="10" rx="5" transform="rotate(45 42 37)" fill="#edb24a" stroke="#2a2560" stroke-width="3.5"/></svg>Parcelle <span class="hl">à la loupe</span></h1><p>Choisis une parcelle : dossier PDF de 17 pages (cadastre, PLU, servitudes, risques, relief LiDAR, marché) sous 3 jours ouvrés.</p></div>
-  <div class="facts"><span>90 € la parcelle</span><span>100 € les 2</span><span>150 € les 5</span><span>PDF · 17 pages</span><span>3 jours ouvrés</span></div></div>
+  <div class="facts"><span>29 € la parcelle</span><span>49 € les 2</span><span>99 € les 5</span><span>PDF · 17 pages</span><span>3 jours ouvrés</span></div></div>
  <div id="commande" class="order">
   <div class="stp s1"><h2 class="st"><i>1</i>Où est ta parcelle ?</h2>
   <p class="ask">Cherche ton adresse, <b>ou touche directement la parcelle</b> sur la carte.</p><div class="mq">
@@ -217,10 +217,10 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
         <label class="fld"><span>Précision (facultatif)</span><textarea name="message" placeholder="Votre projet, ce qui vous importe, un délai particulier…"></textarea></label>
         <input class="hp" type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="tick"><input type="checkbox" name="consentement" required><span>J'accepte que ces informations servent à traiter ma demande, sans autre usage. <a href="../cgv/" target="_blank" rel="noopener">Conditions</a></span></label>
-        <button class="btn" id="btnEnvoyer" type="submit" disabled>Demander le devis · 90 €</button>
+        <button class="btn" id="btnEnvoyer" type="submit" disabled>Demander le devis · 29 €</button>
         <div class="msg" id="msg" role="status"></div>
       </form>
-   <p class="how">Pas de paiement maintenant : je vérifie la parcelle puis j'envoie le devis avec un lien de paiement sécurisé. Tarif dégressif : 90 € la parcelle, 100 € les deux, 150 € les cinq.</p></div>
+   <p class="how">Pas de paiement maintenant : je vérifie la parcelle puis j'envoie le devis avec un lien de paiement sécurisé. Tarif dégressif : 29 € la parcelle, 49 € les deux, 99 € les cinq.</p></div>
   </div>
  </div>
 <section id="contenu"><div class="wrap2">
@@ -263,7 +263,7 @@ footer{margin:30px 0 0;padding:16px 0 30px;font-size:11.5px;color:var(--navy2);f
  <footer><span>© CartoKob · Données : IGN, DGFiP, Cerema, BRGM, Géorisques</span><span><a href="/cgv/">Conditions</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/confidentialite/">Confidentialité</a></span></footer>
 </div>
 <div class="lb" id="lb"><img id="lbImg" alt=""></div>
-<div class="mbar" id="mbar"><div id="mTxt">Parcelle<small>90 €</small></div><button id="mGo" type="button">Continuer ↓</button></div>
+<div class="mbar" id="mbar"><div id="mTxt">Parcelle<small>29 €</small></div><button id="mGo" type="button">Continuer ↓</button></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const API='https://cartokob-etude.cartokob.workers.dev/api';
@@ -283,7 +283,7 @@ $('btnCad').onclick=()=>{cadOn=!cadOn;if(cadOn)cad.addTo(map);else map.removeLay
 
 (async()=>{try{const qp=new URLSearchParams(location.search).get('p');const s=qp?qp.split(',').filter(x=>/^[0-9A-Za-z]{14}$/.test(x)):JSON.parse(localStorage.getItem('ck_parcelles')||'[]');for(const idu of s.slice(0,5)){try{const c=await (await fetch(CARTO+'?code_insee='+idu.slice(0,5)+'&com_abs='+idu.slice(5,8)+'&section='+idu.slice(8,10)+'&numero='+idu.slice(10))).json();if(c.features&&c.features[0])afficher(c.features[0],'',true)}catch(e){}}if(liste.length){map.invalidateSize();const g=L.featureGroup(Object.values(lay));map.fitBounds(g.getBounds(),{maxZoom:17,paddingTopLeft:[40,110],paddingBottomRight:[40,50]})}}catch(e){}})();
 function etat(){ const n=liste.length; $('btnEnvoyer').disabled=!n; const mb=$('mbar'); if(mb){mb.classList.toggle('on',!!n); if(n)$('mTxt').innerHTML=n+' parcelle'+(n>1?'s':'')+'<small>'+PRIX[n]+' €</small>'} }
-const PRIX={1:90,2:100,3:120,4:135,5:150},MAX=5;const liste=[],lay={};
+const PRIX={1:29,2:49,3:69,4:84,5:99},MAX=5;const liste=[],lay={};
 function rendre(){
   const n=liste.length,s=$('sel');
   if(!n){s.className='sel';s.innerHTML='Aucune parcelle. Touche la carte (jusqu\'à 5).';$('btnEnvoyer').textContent='Demander le devis';etat();return}
