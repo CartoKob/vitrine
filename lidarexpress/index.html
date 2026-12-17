@@ -145,7 +145,7 @@ body{background:var(--cream)}
     <div class="prix" id="prix">3 €</div>
   </div>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
-  <button class="abo" id="btnAbo" type="button">∞ Illimité · 20 €/mois</button>
+  <button class="abo" id="btnAbo" type="button">∞ Illimité · 5 €/mois</button>
   <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
   <button id="btnGerer" type="button">Gérer mon abonnement</button>
 </div>
@@ -155,7 +155,7 @@ body{background:var(--cream)}
     <h2 id="fTitre">Choisis ta formule</h2>
     <div class="offres">
       <label class="offre"><input type="radio" name="offre" value="pack3"><b>3 scans</b><span class="pr">3 €</span><span class="d">Un carnet personnel : tes 3 zones à utiliser quand tu veux pendant 12 mois. Sans compte.</span></label>
-      <label class="offre top"><span class="ruban">Le plus malin</span><input type="radio" name="offre" value="abo" checked><b>Illimité</b><span class="pr">20 €<small style="font-size:.65rem;font-weight:700">/mois</small></span>
+      <label class="offre top"><span class="ruban">Le plus malin</span><input type="radio" name="offre" value="abo" checked><b>Illimité</b><span class="pr">5 €<small style="font-size:.65rem;font-weight:700">/mois</small></span>
         <ul><li>Jusqu'à 10 scans par jour</li><li>Sans engagement, résiliable en 1 clic</li><li>Ton lien d'accès perso, aucun compte</li></ul></label>
     </div>
     <p class="sub" id="fSub" style="margin-top:10px"></p>
@@ -269,8 +269,8 @@ let carnet = null, credits = null, estAbo = false, aboActif = true;
 function offre(){ const r = document.querySelector('input[name=offre]:checked'); return r ? r.value : 'abo'; }
 function majOffre(){
   const abo = offre() === 'abo';
-  $('fSub').textContent = abo ? '20 € par mois, jusqu\'à 10 scans par jour. Tu peux résilier quand tu veux : l\'accès reste actif jusqu\'à la fin du mois payé.' : 'Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.';
-  $('btnPayer').textContent = abo ? 'S\'abonner · 20 €/mois' : 'Payer 3 € · 3 scans';
+  $('fSub').textContent = abo ? '5 € par mois, jusqu\'à 10 scans par jour. Tu peux résilier quand tu veux : l\'accès reste actif jusqu\'à la fin du mois payé.' : 'Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.';
+  $('btnPayer').textContent = abo ? 'S\'abonner · 5 €/mois' : 'Payer 3 € · 3 scans';
   $('txtRetract').textContent = abo ? 'Je veux accéder au service tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.' : 'Je veux utiliser mes scans tout de suite et je renonce à mon droit de rétractation pour chaque scan lancé.';
 }
 document.querySelectorAll('input[name=offre]').forEach(r => r.addEventListener('change', majOffre));
@@ -294,7 +294,7 @@ function majBouton(){
   if (carnet && credits != null && estAbo){
     puce.style.display = 'inline-block'; puce.textContent = aboActif ? '∞ Illimité' : 'Abo terminé';
     if (!aboActif){
-      $('prix').textContent = '20 €'; $('btnScan').textContent = 'Reprendre l\'abonnement';
+      $('prix').textContent = '5 €'; $('btnScan').textContent = 'Reprendre l\'abonnement';
       $('sous').textContent = 'Ton abonnement est terminé'; $('note').textContent = 'Illimité : jusqu\'à 10 scans par jour, sans engagement.';
     } else {
       $('prix').textContent = '∞'; $('btnScan').textContent = credits > 0 ? 'Scanner cette zone' : 'Limite du jour atteinte';
