@@ -186,7 +186,7 @@ const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);retu
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
 const ZT={U:'Zone urbaine',AU:'Zone à urbaniser',A:'Zone agricole',N:'Zone naturelle et forestière'};
 const LP='<svg class="loupe" viewBox="0 0 64 64" aria-hidden="true" style="width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:6px;transform:rotate(-8deg)"><circle cx="26" cy="26" r="19" fill="#d6e6f7"/><path d="M16 31 L21 16 L36 20 L33 35 Z" fill="#edb24a" stroke="#2a2560" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 22 A15 15 0 0 1 24 11" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="26" r="19" fill="none" stroke="#2a2560" stroke-width="4.5"/><rect x="42" y="37" width="24" height="10" rx="5" transform="rotate(45 42 37)" fill="#edb24a" stroke="#2a2560" stroke-width="3.5"/></svg>';
-const PRIX={1:90,2:100,3:120,4:135,5:150};
+const PRIX={1:29,2:49,3:69,4:84,5:99};
 const MAX=5;let SEL=[];const selLayer=L.featureGroup().addTo(map);let curP=null;
 function card(id,titre,col,html){let e=$(id);if(!e){e=document.createElement('div');e.className='cd';e.id=id;$('body').appendChild(e)}e.innerHTML='<h2><i style="background:'+col+'"></i>'+titre+'</h2>'+html}
 function tray(){const n=SEL.length;$('tray').style.display=n?'flex':'none';if(!n)return;$('trT').innerHTML='<b>'+n+' parcelle'+(n>1?'s':'')+'</b> · '+PRIX[n]+' € · voir ⌖';
