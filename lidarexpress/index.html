@@ -163,8 +163,9 @@ body{background:var(--cream)}
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="fTitre">
     <h2 id="fTitre">Choisis ta formule</h2>
     <div class="offres">
+      <label class="offre top" id="offreEssai"><span class="ruban">Offert jusqu'au 29 déc.</span><input type="radio" name="offre" value="essai" checked><b>1 scan gratuit</b><span class="pr">0 €</span><span class="d">Sans carte bancaire. Un scan offert par e-mail, pour tester sur ta zone.</span></label>
       <label class="offre"><input type="radio" name="offre" value="pack3"><b>3 scans</b><span class="pr">3 €</span><span class="d">Un carnet personnel : tes 3 zones à utiliser quand tu veux pendant 12 mois. Sans compte.</span></label>
-      <label class="offre top"><span class="ruban">Le plus malin</span><input type="radio" name="offre" value="abo" checked><b>Illimité</b><span class="pr">5 €<small style="font-size:.65rem;font-weight:700">/mois</small></span>
+      <label class="offre top"><span class="ruban">Le plus malin</span><input type="radio" name="offre" value="abo"><b>Illimité</b><span class="pr">5 €<small style="font-size:.65rem;font-weight:700">/mois</small></span>
         <ul><li>Jusqu'à 10 scans par jour</li><li>Sans engagement, résiliable en 1 clic</li><li>Ton lien d'accès perso, aucun compte</li></ul></label>
     </div>
     <p class="sub" id="fSub" style="margin-top:10px"></p>
@@ -274,9 +275,18 @@ $('adresse').addEventListener('keydown', e => { if (e.key === 'Enter'){ const b 
 map.on('click', () => { $('sugg').style.display = 'none'; });
 
 /* ===== carnet de scans (crédits) ===== */
+const ESSAI_FIN = '2026-12-29';   // dernier jour de l'offre « 1 scan gratuit » (identique au Worker)
+const essaiActif = new Date().toLocaleDateString('fr-CA', { timeZone: 'Europe/Paris' }) <= ESSAI_FIN;
+if (!essaiActif){ const o = document.getElementById('offreEssai'); if (o) o.remove(); const a = document.querySelector('input[name=offre][value=abo]'); if (a) a.checked = true; }
 let carnet = null, credits = null, estAbo = false, aboActif = true;
 function offre(){ const r = document.querySelector('input[name=offre]:checked'); return r ? r.value : 'abo'; }
 function majOffre(){
+  if (offre() === 'essai'){
+    $('fSub').textContent = 'Un scan offert par adresse e-mail, sans carte bancaire. Tu reçois un lien d\'accès par e-mail.';
+    $('btnPayer').textContent = 'Recevoir mon scan gratuit';
+    $('txtRetract').textContent = 'Je veux utiliser mon scan tout de suite et je renonce à mon droit de rétractation.';
+    return;
+  }
   const abo = offre() === 'abo';
   $('fSub').textContent = abo ? '5 € par mois, jusqu\'à 10 scans par jour. Tu peux résilier quand tu veux : l\'accès reste actif jusqu\'à la fin du mois payé.' : 'Tu reçois un carnet personnel (un lien) : utilise tes 3 zones quand tu veux pendant 12 mois, sans créer de compte.';
   $('btnPayer').textContent = abo ? 'S\'abonner · 5 €/mois' : 'Payer 3 € · 3 scans';
@@ -317,9 +327,14 @@ function majBouton(){
     $('sous').textContent = credits > 0 ? 'Il te reste ' + credits + (credits > 1 ? ' scans' : ' scan') + ' · prêt en général sous 15 min' : 'Tu as utilisé tes 3 scans';
     $('note').textContent = 'En lançant le scan, tu demandes son exécution immédiate (pas de rétractation).';
   } else {
-    puce.style.display = 'none'; $('prix').textContent = '3 €';
-    $('btnScan').textContent = 'Scanner · 3 zones pour 3 €';
-    $('sous').textContent = '3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
+    puce.style.display = 'none';
+    if (essaiActif){
+      $('prix').textContent = 'Offert'; $('btnScan').textContent = 'Scanner gratuitement';
+      $('sous').textContent = '1 scan offert · sans carte bancaire · prêt en général sous 15 min';
+    } else {
+      $('prix').textContent = '3 €'; $('btnScan').textContent = 'Scanner · 3 zones pour 3 €';
+      $('sous').textContent = '3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min';
+    }
     $('note').textContent = 'Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe';
   }
 }
@@ -361,6 +376,7 @@ $('btnScan').onclick = () => {
   ouvrirFeuille(estAbo ? 'abo' : null);
 };
 function ouvrirFeuille(o){
+  if (!o) o = (essaiActif && !carnet) ? 'essai' : 'pack3';
   if (o){ const r = document.querySelector('input[name=offre][value=' + o + ']'); if (r) r.checked = true; }
   majOffre(); $('voile').style.display = 'flex'; $('etat').textContent = ''; majPayer();
 }
@@ -377,6 +393,19 @@ $('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   if ($('site').value) return;
   const btn = $('btnPayer'); btn.disabled = true; btn.textContent = 'Un instant…'; $('etat').textContent = '';
+  if (offre() === 'essai'){
+    try {
+      const r = await fetch(CONFIG.apiBase + '/essai', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ email: $('email').value.trim(), cgv:true, retractation:true, site: $('site').value }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.erreur || 'Erreur');
+      carnet = j.token; try { localStorage.setItem('ck_carnet', carnet); } catch(e){}
+      $('voile').style.display = 'none'; btn.textContent = 'Recevoir mon scan gratuit';
+      await majCredits(); majTout();
+    } catch(e){
+      $('etat').textContent = 'Oups : ' + e.message; majOffre(); majPayer();
+    }
+    return;
+  }
   try {
     const r = await fetch(CONFIG.apiBase + '/commande', {
       method:'POST', headers:{'Content-Type':'application/json'},
