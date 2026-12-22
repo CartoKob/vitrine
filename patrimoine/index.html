@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f0e0">
+<title>Notre patrimoine en LiDAR · monuments, ponts, stades en 3D · CartoKob</title>
+<meta name="description" content="Découvrez le patrimoine français en nuage de points LiDAR 3D : Tour Eiffel, Versailles, Mont-Saint-Michel, viaduc de Millau, stades. Scannez à votre tour un terrain ou un lieu.">
+<link rel="canonical" href="https://cartokob.com/patrimoine/">
+<link rel="preload" href="/fonts/poppins-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ck.css">
+<meta property="og:type" content="website"><meta property="og:site_name" content="CartoKob"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Notre patrimoine en LiDAR · CartoKob"><meta property="og:url" content="https://cartokob.com/patrimoine/">
+<meta property="og:description" content="Monuments, ponts, stades : le patrimoine français en nuage de points 3D."><meta property="og:image" content="https://cartokob.com/patrimoine/media/mont-saint-michel.jpg">
+<style>
+.top{padding:16px 0;border-bottom:var(--ol);background:var(--cream)}.top .in{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.top .b{font-weight:800;font-size:22px}.top a.r{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.05;margin:30px 0 10px;font-weight:800}
+.lead{font-weight:500;max-width:680px;margin:0 0 22px;color:var(--navy2)}
+.cat h2{font-size:clamp(21px,3vw,28px);margin:34px 0 12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+.card{margin:0;border:var(--ol);border-radius:16px;background:var(--white);overflow:hidden;box-shadow:3px 3px 0 var(--navy)}
+.pl{position:relative;display:block;width:100%;padding:0;border:0;background:#0d0f2b;cursor:pointer;aspect-ratio:9/16}
+.pl img,.pl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl i{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:var(--gold);border:var(--ol);display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--navy)}
+.pl.on i{display:none}
+figcaption{padding:9px 12px 11px;display:grid;line-height:1.25}figcaption b{font-size:14px;font-weight:700}figcaption span{font-size:12px;font-weight:500;color:var(--navy2)}
+.cta{margin:42px 0 20px;padding:clamp(20px,4vw,34px);border:var(--ol);border-radius:22px;background:var(--gold);box-shadow:var(--sh)}
+.cta h2{margin:0 0 8px;font-size:clamp(22px,3.4vw,32px);font-weight:800;line-height:1.15}.cta p{margin:0 0 16px;font-weight:600;max-width:640px}
+.cta .btns{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;font-weight:700;font-size:15px;background:var(--navy);color:var(--cream);border:var(--ol);border-radius:99px;padding:11px 22px}.btn.w{background:var(--white);color:var(--navy)}
+#offre{display:none;margin-top:12px;font-weight:800;font-size:14px}
+footer{padding:26px 0 40px;font-size:13px;font-weight:500;color:var(--navy2)}footer a{text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap in"><a class="b" href="/">CartoKob</a><a class="r" href="/">← Accueil</a></div></header>
+<main class="wrap">
+<h1>Notre patrimoine en LiDAR</h1>
+<p class="lead">21 lieux de France, vus en nuage de points 3D : chaque point est une mesure laser. Touchez un aperçu pour le lancer.</p>
+<section class="cat"><h2>Monuments et châteaux</h2><div class="grid">
+<figure class="card" data-v="media/tour-eiffel.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Tour Eiffel"><img src="media/tour-eiffel.jpg" alt="Tour Eiffel en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Tour Eiffel</b><span>Paris</span></figcaption></figure>
+<figure class="card" data-v="media/versailles.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Château de Versailles"><img src="media/versailles.jpg" alt="Château de Versailles en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Château de Versailles</b></figcaption></figure>
+<figure class="card" data-v="media/chambord.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Château de Chambord"><img src="media/chambord.jpg" alt="Château de Chambord en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Château de Chambord</b></figcaption></figure>
+<figure class="card" data-v="media/carcassonne.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Cité de Carcassonne"><img src="media/carcassonne.jpg" alt="Cité de Carcassonne en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Cité de Carcassonne</b></figcaption></figure>
+<figure class="card" data-v="media/mont-saint-michel.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Mont-Saint-Michel"><img src="media/mont-saint-michel.jpg" alt="Mont-Saint-Michel en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Mont-Saint-Michel</b></figcaption></figure>
+<figure class="card" data-v="media/avignon.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Palais des Papes et pont d&#x27;Avignon"><img src="media/avignon.jpg" alt="Palais des Papes et pont d&#x27;Avignon en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Palais des Papes et pont d&#x27;Avignon</b><span>Avignon</span></figcaption></figure>
+<figure class="card" data-v="media/rouen.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Cathédrale de Rouen"><img src="media/rouen.jpg" alt="Cathédrale de Rouen en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Cathédrale de Rouen</b><span>Rouen</span></figcaption></figure>
+<figure class="card" data-v="media/notre-dame-de-la-garde.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Notre-Dame de la Garde"><img src="media/notre-dame-de-la-garde.jpg" alt="Notre-Dame de la Garde en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Notre-Dame de la Garde</b><span>Marseille</span></figcaption></figure>
+</div></section>
+<section class="cat"><h2>Villes et quartiers</h2><div class="grid">
+<figure class="card" data-v="media/ile-de-la-cite.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Île de la Cité"><img src="media/ile-de-la-cite.jpg" alt="Île de la Cité en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Île de la Cité</b><span>Paris</span></figcaption></figure>
+<figure class="card" data-v="media/isle-adam.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : L&#x27;Isle-Adam"><img src="media/isle-adam.jpg" alt="L&#x27;Isle-Adam en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>L&#x27;Isle-Adam</b><span>Val-d&#x27;Oise</span></figcaption></figure>
+</div></section>
+<section class="cat"><h2>Ponts et viaducs</h2><div class="grid">
+<figure class="card" data-v="media/viaduc-de-millau.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Viaduc de Millau"><img src="media/viaduc-de-millau.jpg" alt="Viaduc de Millau en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Viaduc de Millau</b></figcaption></figure>
+<figure class="card" data-v="media/pont-du-gard.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Pont du Gard"><img src="media/pont-du-gard.jpg" alt="Pont du Gard en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Pont du Gard</b></figcaption></figure>
+<figure class="card" data-v="media/pont-de-normandie.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Pont de Normandie"><img src="media/pont-de-normandie.jpg" alt="Pont de Normandie en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Pont de Normandie</b></figcaption></figure>
+<figure class="card" data-v="media/pont-de-tancarville.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Pont de Tancarville"><img src="media/pont-de-tancarville.jpg" alt="Pont de Tancarville en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Pont de Tancarville</b></figcaption></figure>
+<figure class="card" data-v="media/pont-de-terenez.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Pont de Térénez"><img src="media/pont-de-terenez.jpg" alt="Pont de Térénez en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Pont de Térénez</b></figcaption></figure>
+</div></section>
+<section class="cat"><h2>Paysages</h2><div class="grid">
+<figure class="card" data-v="media/etretat.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Falaises d&#x27;Étretat"><img src="media/etretat.jpg" alt="Falaises d&#x27;Étretat en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Falaises d&#x27;Étretat</b></figcaption></figure>
+<figure class="card" data-v="media/gorges-du-verdon.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Gorges du Verdon"><img src="media/gorges-du-verdon.jpg" alt="Gorges du Verdon en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Gorges du Verdon</b></figcaption></figure>
+</div></section>
+<section class="cat"><h2>Stades</h2><div class="grid">
+<figure class="card" data-v="media/stade-velodrome.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Stade Vélodrome"><img src="media/stade-velodrome.jpg" alt="Stade Vélodrome en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Stade Vélodrome</b><span>Marseille</span></figcaption></figure>
+<figure class="card" data-v="media/stade-parc-des-princes.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Parc des Princes"><img src="media/stade-parc-des-princes.jpg" alt="Parc des Princes en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Parc des Princes</b><span>Paris</span></figcaption></figure>
+<figure class="card" data-v="media/stade-groupama.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Groupama Stadium"><img src="media/stade-groupama.jpg" alt="Groupama Stadium en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Groupama Stadium</b><span>Lyon</span></figcaption></figure>
+<figure class="card" data-v="media/stade-allianz-riviera.mp4"><button type="button" class="pl" aria-label="Lire l'aperçu : Allianz Riviera"><img src="media/stade-allianz-riviera.jpg" alt="Allianz Riviera en nuage de points LiDAR 3D" width="360" height="640" loading="lazy"><i aria-hidden="true">▶</i></button><figcaption><b>Allianz Riviera</b><span>Nice</span></figcaption></figure>
+</div></section>
+
+<section class="cta">
+<h2>Vous voulez scanner votre terrain, un lieu ?</h2>
+<p>Un point sur la carte, et le nuage 3D de la zone arrive en quelques minutes. Votre maison, un terrain, un quartier, un monument : n'importe où en France.</p>
+<div class="btns"><a class="btn" href="/lidarexpress/">Scanner un lieu</a><a class="btn w" href="/etude-terrain/">Étude de terrain</a></div>
+<div id="offre">1 scan offert jusqu'au 29 déc. · sans carte bancaire</div>
+</section>
+</main>
+<footer><div class="wrap">Données LiDAR HD IGN · <a href="/mentions-legales/">Mentions légales</a></div></footer>
+<script>
+(function(){var cur=null;function stop(){if(!cur)return;var v=cur.querySelector('video');if(v){v.pause();v.remove()}cur.classList.remove('on');cur=null}
+document.addEventListener('click',function(e){var b=e.target.closest('.pl');if(!b)return;var was=cur===b;stop();if(was)return;var v=document.createElement('video');v.src=b.parentNode.dataset.v;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;b.appendChild(v);b.classList.add('on');cur=b;v.play().catch(function(){})})})();
+try{if(new Date().toLocaleDateString('fr-CA',{timeZone:'Europe/Paris'})<='2026-12-29'){document.getElementById('offre').style.display='block'}}catch(e){}
+</script>
+<script src="/ck-hit.js" defer></script>
+</body>
+</html>
