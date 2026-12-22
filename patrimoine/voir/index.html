@@ -58,7 +58,7 @@ async function go(){
   for(let i=0;i<n;i++){const X=q[3*i]*sx-cx,Y=q[3*i+1]*sy-cy,Z=q[3*i+2]*sz;pos[3*i]=X;pos[3*i+1]=Z;pos[3*i+2]=-Y;col[3*i]=cb[3*i]/255;col[3*i+1]=cb[3*i+1]/255;col[3*i+2]=cb[3*i+2]/255}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
   const ext=Math.max(mx[0]-mn[0],mx[1]-mn[1]);
-  mat=new THREE.PointsMaterial({size:ext/Math.sqrt(n)*1.5,sizeAttenuation:true,vertexColors:true});
+  mat=new THREE.PointsMaterial({size:ext/Math.sqrt(n)*0.5,sizeAttenuation:true,vertexColors:true});
   S.add(new THREE.Points(g,mat));
   const tz=(mx[2]-mn[2])*.25;O.target.set(0,tz,0);
   C.position.set(ext*.72,ext*.52+tz,ext*.80);O.minDistance=ext*.04;O.maxDistance=ext*2;C.far=ext*8;C.updateProjectionMatrix();O.update();
