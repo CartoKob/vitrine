@@ -153,6 +153,7 @@ body{background:var(--cream)}
     <div><div class="t" id="titre">Place le cadre sur ta zone</div><div class="s" id="sous">3 zones pour 3 € · à utiliser quand tu veux · chaque scan prêt en général sous 15 min</div></div>
     <div class="prix" id="prix">3 €</div>
   </div>
+  <label style="display:flex;gap:10px;align-items:center;font-size:.85rem;font-weight:600;margin:10px 0 6px">Résolution<select id="resol" style="flex:1;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit"><option value="standard">Standard · 3 M de points · léger</option><option value="haute" selected>Haute · 6 M de points</option><option value="max">Maximale · 12 M de points · fichier lourd</option></select></label>
   <button class="gros" id="btnScan" type="button" disabled>Scanner cette zone</button>
   <button class="abo" id="btnAbo" type="button">∞ Illimité · 5 €/mois</button>
   <div class="note" id="note">Carré de 220 × 220 m · données IGN LiDAR HD · paiement sécurisé Stripe</div>
@@ -361,7 +362,7 @@ async function lancerScan(){
   $('btnScan').disabled = true; $('btnScan').textContent = 'Lancement…';
   try {
     const r = await fetch(CONFIG.apiBase + '/scanner', { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ token: carnet, zone_nom: zone.slice(0,80), bbox:[bbox.w,bbox.s,bbox.e,bbox.n], cgv:true, retractation:true }) });
+      body: JSON.stringify({ token: carnet, zone_nom: zone.slice(0,80), bbox:[bbox.w,bbox.s,bbox.e,bbox.n], cgv:true, retractation:true, resolution: $('resol').value }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.erreur || 'Erreur');
     try { sessionStorage.setItem('ck_id', j.id); } catch(e){}
     credits = j.credits; majBouton();
