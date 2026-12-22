@@ -45,7 +45,7 @@ const O=new OrbitControls(C,R.domElement);O.enableDamping=true;O.dampingFactor=.
 let mat;
 async function go(){
   if(!NOMS[slug]){document.getElementById('ld').firstChild.textContent='Lieu introuvable';return}
-  const r=await fetch('../nuages/'+slug+'.bin?v=6');if(!r.ok){document.getElementById('ld').firstChild.textContent='Nuage indisponible';return}
+  const r=await fetch('../nuages/'+slug+'.bin?v=7');if(!r.ok){document.getElementById('ld').firstChild.textContent='Nuage indisponible';return}
   const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();const parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(tot)document.getElementById('pct').textContent=Math.round(got/tot*100)+' %'}
   const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
