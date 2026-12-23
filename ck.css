@@ -25,9 +25,9 @@ img,svg,canvas{max-width:100%}
 .badge-logo{display:grid;place-items:center;width:42px;height:42px;background:var(--white);border:var(--ol);border-radius:13px;box-shadow:3px 3px 0 var(--navy)}
 .badge-logo img{width:28px;height:28px}
 nav{display:flex;align-items:center;gap:4px}
-nav a{padding:8px 14px;border-radius:99px;font-weight:600;font-size:14.5px;transition:.15s}
+nav a{padding:8px 14px;border-radius:99px;font-weight:600;font-size:14.5px;transition:.15s;white-space:nowrap;line-height:1.2}
 nav a:hover{background:var(--navy);color:var(--cream)}
-.account{font:inherit;font-weight:700;font-size:14.5px;background:var(--gold);color:var(--navy);border:var(--ol);border-radius:99px;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--navy);margin-left:8px;transition:transform .15s,box-shadow .15s}
+.account{white-space:nowrap;font:inherit;font-weight:700;font-size:14.5px;background:var(--gold);color:var(--navy);border:var(--ol);border-radius:99px;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 var(--navy);margin-left:8px;transition:transform .15s,box-shadow .15s}
 .account:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--navy)}
 /* boutons sticker */
 .btn{display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:700;font-size:16px;border:var(--ol);border-radius:99px;padding:14px 26px;background:var(--white);color:var(--navy);cursor:pointer;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
@@ -56,6 +56,19 @@ footer .badge-logo{width:34px;height:34px;border-radius:10px;box-shadow:none}foo
 /* apparition */
 .rv{opacity:0;transform:translateY(22px) rotate(.4deg);transition:opacity .6s,transform .6s}.rv.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.dot,.star{animation:none}html{scroll-behavior:auto}}
+@media(max-width:1180px){
+ .top .in{gap:10px}
+ nav{gap:2px}
+ nav a{padding:8px 10px;font-size:13.5px}
+ .account{white-space:nowrap;padding:8px 14px;font-size:13.5px;margin-left:4px}
+ .brand{font-size:21px}
+}
+@media(max-width:980px){
+ .top .in{height:auto;padding:10px 0;flex-wrap:wrap;gap:8px}
+ nav{width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px}nav::-webkit-scrollbar{display:none}
+ nav a{flex:none;border:2px solid var(--navy);background:var(--white);padding:6px 13px}
+ .account{flex:none;margin-left:2px;padding:6px 14px}
+}
 @media(max-width:760px){
  .wrap{width:calc(100% - 32px)}
  .top .in{height:auto;padding:10px 0;flex-wrap:wrap;gap:8px}
